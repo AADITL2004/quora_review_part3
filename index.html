@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quora Accessibility Evaluation</title>
+<meta name="description" content="A comparative assessment of automated accessibility tools and manual usability testing on Quora.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Montserrat:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: consultancy audit report, calm, exact, evidence-first.
+   IDEA: a bound research deliverable with an analytics appendix.
+   PICTURE: the score dashboard and evidence matrix carry the page.
+   COLOUR and TYPE: brief palette; Montserrat headings, Poppins body.
+   LAYOUT: sticky section index, 1180px column, ruled panels. */
+:root{
+  color-scheme:light;
+  --bg:#FFFFFF;--bg2:#F5F7FA;--ink:#172B4D;--ink2:#455468;
+  --acc:#2457A6;--accl:#EAF1FC;--ok:#237A57;--okl:#E8F4EE;
+  --warn:#A45C00;--warnl:#FDF5EA;--err:#B42318;--errl:#FDEDEB;--line:#DCE2EA;
+  --hf:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bf:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 calc(16px*var(--fs,1))/1.65 var(--bf);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--hf);color:var(--ink);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:calc(clamp(30px,4.2vw,42px)*var(--fs,1));font-weight:700;letter-spacing:-.01em}
+h2{font-size:calc(clamp(25px,3vw,30px)*var(--fs,1));font-weight:600}
+h3{font-size:calc(clamp(19px,2vw,22px)*var(--fs,1));font-weight:600}
+h4{font-size:calc(17px*var(--fs,1));font-weight:600}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--acc);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:2px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:calc(14px*var(--fs,1))}
+code{background:var(--bg2);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:12px;transform:translateY(-200%);background:var(--acc);color:var(--bg);padding:10px 16px;z-index:100;font-weight:500;border-radius:4px}
+.skip:focus{transform:none}
+.ph{background:var(--warnl);color:#7A4400;border-bottom:1px dashed var(--warn);padding:0 4px;font-style:normal}
+
+/* Header and navigation */
+.masthead{border-bottom:1px solid var(--line);background:var(--bg)}
+.crumb{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:14px 0;font-size:calc(12px*var(--fs,1));color:var(--ink2);font-weight:500}
+.crumb strong{font-family:var(--hf);font-size:calc(13px*var(--fs,1));color:var(--ink);letter-spacing:.06em}
+.crumb span[aria-hidden]{color:var(--line)}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 96%,transparent);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.2) blur(6px)}
+.navin{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:12px}
+.nav ol{list-style:none;margin:0;padding:0;flex:1;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.nav li{flex:none}.nav a{flex:none;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;color:var(--ink2);text-decoration:none;font-size:calc(14px*var(--fs,1));font-weight:500;border-bottom:3px solid transparent}
+.nav a:hover{color:var(--ink);background:var(--bg2)}
+.nav a[aria-current]{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+.nav .n{flex:none;font-size:calc(11px*var(--fs,1));color:var(--ink2);font-weight:600}
+.nav a[aria-current] .n{color:var(--acc)}
+
+/* Sections */
+section.band{padding:clamp(40px,5vw,64px) 0;border-bottom:1px solid var(--line)}
+section.band.alt{background:var(--bg2)}
+.eyebrow{display:block;font-size:calc(12px*var(--fs,1));font-weight:600;color:var(--acc);margin-bottom:8px}
+.lead{font-size:calc(17px*var(--fs,1));color:var(--ink2);max-width:70ch}
+.shead{display:grid;gap:10px;margin-bottom:28px;max-width:820px}
+.shead p{color:var(--ink2);margin:0}
+.sub{margin-top:44px;padding-top:32px;border-top:1px solid var(--line)}
+.sub>h3{margin-bottom:6px}
+.sub>.subhd{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:18px}
+.sub>.subhd p{color:var(--ink2);margin:0;font-size:calc(15px*var(--fs,1))}
+
+/* Overview */
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;padding-bottom:30px}
+.hero h1{margin:6px 0 12px}
+.meta{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;font-size:calc(14px*var(--fs,1));background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:20px}
+.meta dt{font-size:calc(12px*var(--fs,1));color:var(--ink2);font-weight:500;padding-top:2px}
+.meta dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.meta .grp{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.dpanel{padding:22px 24px}
+.dpanel+.dpanel{border-left:1px solid var(--line)}
+.dpanel h3{font-size:calc(15px*var(--fs,1));letter-spacing:.04em;margin-bottom:4px}
+.dpanel .src{font-size:calc(12px*var(--fs,1));color:var(--ink2);margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0;border-top:1px solid var(--line)}
+.tile{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+.tile dd{margin:0;font-family:var(--hf);font-weight:700;font-size:calc(clamp(26px,3vw,32px)*var(--fs,1));line-height:1.1;white-space:nowrap}
+.tile dd small{font-size:calc(15px*var(--fs,1));color:var(--ink2);font-weight:600}
+.tile dt{font-size:calc(12px*var(--fs,1));color:var(--ink2);margin-bottom:6px;line-height:1.35;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tile .k{margin:0}
+.tile dd.r1{font:500 calc(12px*var(--fs,1)) var(--bf);color:var(--ink2);margin-top:2px}
+.dl0{margin:0}
+.big{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.ring{width:96px;height:96px;flex:none}
+.ring text{font-family:var(--hf);font-weight:700}
+.note{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;background:var(--accl);border-left:3px solid var(--acc);border-radius:0 4px 4px 0;font-size:calc(14px*var(--fs,1))}
+.note p{margin:0;max-width:none}
+.note.warn{background:var(--warnl);border-color:var(--warn)}
+.note svg{flex:none;margin-top:3px}
+.legend-list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:calc(13px*var(--fs,1));color:var(--ink2)}
+
+/* Status chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:calc(12px*var(--fs,1));font-weight:600;line-height:1;padding:5px 8px;border-radius:3px;white-space:nowrap;border:1px solid currentColor}
+.chip svg{width:12px;height:12px;flex:none}
+.c-fail{color:var(--err);background:var(--errl)}
+.c-alert{color:var(--warn);background:var(--warnl)}
+.c-pass{color:var(--ok);background:var(--okl)}
+.c-info{color:var(--acc);background:var(--accl)}
+.c-neutral{color:var(--ink2);background:var(--bg2)}
+.tag{display:inline-block;font-size:calc(12px*var(--fs,1));font-weight:500;color:var(--ink2);background:var(--bg2);border:1px solid var(--line);padding:2px 7px;border-radius:3px;white-space:nowrap}
+
+/* Methodology */
+.process{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);counter-reset:s}
+.process li{padding:22px 24px;position:relative}
+.process li+li{border-left:1px solid var(--line)}
+.process li+li::before{content:"";position:absolute;left:-9px;top:30px;width:16px;height:16px;background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
+.process .num{font-family:var(--hf);font-weight:700;font-size:calc(28px*var(--fs,1));color:var(--acc);line-height:1}
+.process h3{font-size:calc(18px*var(--fs,1));margin:10px 0 6px}
+.process p{font-size:calc(15px*var(--fs,1));color:var(--ink2);margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:32px}
+.two p{font-size:calc(15px*var(--fs,1))}
+.cls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.cls div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.cls dt{display:flex;align-items:center;gap:8px;font-family:var(--hf);font-weight:600;font-size:calc(15px*var(--fs,1));margin-bottom:6px}
+.cls dd{margin:0;font-size:calc(14px*var(--fs,1));color:var(--ink2)}
+
+/* Lighthouse */
+.lh{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+.scorecard{border:1px solid var(--line);border-radius:6px;padding:22px;background:var(--bg)}
+.scorecard .ring{width:132px;height:132px;display:block;margin:0 auto 12px}
+.scorecard .cap{text-align:center;font-size:calc(13px*var(--fs,1));color:var(--ink2);margin:0 0 16px}
+.scorecard dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:0;border-top:1px solid var(--line)}
+.scorecard dt,.scorecard dd{padding:10px 0;border-bottom:1px solid var(--line);font-size:calc(14px*var(--fs,1));margin:0}
+.scorecard dd{font-family:var(--hf);font-weight:700;text-align:right}
+.findings{display:grid;gap:8px}
+details.f{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+details.f>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 16px;min-height:48px}
+details.f>summary::-webkit-details-marker{display:none}
+details.f>summary:hover{background:var(--bg2)}
+details.f>summary .t{font-weight:500;font-size:calc(15px*var(--fs,1))}
+details.f>summary .idx{font-family:var(--hf);font-weight:700;font-size:calc(13px*var(--fs,1));color:var(--ink2);width:22px}
+.chev{width:16px;height:16px;transition:transform .15s;color:var(--ink2)}
+details[open]>summary .chev{transform:rotate(180deg)}
+.fbody{padding:4px 16px 16px 50px;font-size:calc(14px*var(--fs,1));color:var(--ink2)}
+.fbody p{margin:0 0 8px}
+.fbody strong{color:var(--ink);font-weight:600}
+details.panel{margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--bg2)}
+details.panel>summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:calc(15px*var(--fs,1));min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel ol{margin:0;padding:0 20px 18px 50px;font-size:calc(14px*var(--fs,1));columns:2;column-gap:32px}
+details.panel li{break-inside:avoid;margin-bottom:6px}
+
+/* WAVE */
+.wave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wg{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:18px 18px 10px;display:flex;flex-direction:column}
+.wg.span2{grid-column:span 2}
+.wg header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.wg h4{font-size:calc(16px*var(--fs,1))}
+.wg .cnt{font-family:var(--hf);font-weight:700;font-size:calc(30px*var(--fs,1));line-height:1;text-align:right}
+.wg .cnt small,.wg .rc small{display:block;font:500 calc(11px*var(--fs,1)) var(--bf);color:var(--ink2);margin-top:3px;white-space:nowrap}
+.wg .rc{text-align:right}
+.wg .desc{font-size:calc(13px*var(--fs,1));color:var(--ink2);margin:0 0 10px}
+.wg ul{list-style:none;margin:0;padding:0}
+.wg details{border-top:1px solid var(--line)}
+.wg details>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;min-height:44px;font-size:calc(14px*var(--fs,1))}
+.wg details>summary::-webkit-details-marker{display:none}
+.wg details>summary b{font-family:var(--hf);font-weight:700}
+.wg details>div{font-size:calc(13px*var(--fs,1));color:var(--ink2);padding:0 0 12px}
+.wg details>div p{margin:0 0 6px}
+.wg.err{border-top:3px solid var(--err)}
+.wg.alrt{border-top:3px solid var(--warn)}
+.wg.feat{border-top:3px solid var(--ok)}
+.wg.inf{border-top:3px solid var(--acc)}
+.aim{font-family:var(--hf);font-weight:700;font-size:calc(44px*var(--fs,1));line-height:1}
+.aim small{font-size:calc(18px*var(--fs,1));color:var(--ink2)}
+
+/* Evidence */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.ev{margin:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.shot{aspect-ratio:16/10;background:var(--bg2);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative}
+.shot button{all:unset;cursor:zoom-in;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.shot button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.shot img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.shot .zoom{position:absolute;right:8px;bottom:8px;background:var(--ink);color:var(--bg);font-size:calc(12px*var(--fs,1));padding:4px 8px;border-radius:3px}
+.shot .empty{padding:16px;text-align:center;font-size:calc(13px*var(--fs,1));color:var(--ink2)}
+.shot .empty code{font-size:calc(12px*var(--fs,1));display:inline-block;margin-top:4px}
+.ev figcaption{padding:14px 16px 16px;display:grid;gap:6px;font-size:calc(14px*var(--fs,1))}
+.ev .row{display:flex;flex-wrap:wrap;gap:6px}
+.ev h4{font-size:calc(15px*var(--fs,1))}
+.ev p{margin:0;color:var(--ink2);font-size:calc(13px*var(--fs,1))}
+.codecard{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;border:1px solid var(--line);border-radius:6px;padding:22px;background:var(--bg)}
+.codebar{display:flex;justify-content:space-between;align-items:center;background:#172B4D;color:#fff;padding:8px 8px 8px 14px;border-radius:6px 6px 0 0;font-size:calc(12px*var(--fs,1))}
+.codebar button{font:500 calc(13px*var(--fs,1)) var(--bf);background:#fff;color:#172B4D;border:0;border-radius:4px;padding:0 12px;min-height:36px;cursor:pointer}
+pre.code{margin:0;border:1px solid #2C3A52;border-top:0;background:#0F1E36;color:#E6EDF7;padding:16px;border-radius:0 0 6px 6px;overflow-x:auto;line-height:1.6}
+pre.code code{background:none;padding:0;color:inherit}pre.code .a{color:#9CC3FF}pre.code .v{color:#FFD58A}
+.codecard ul{margin:0;padding-left:20px;font-size:calc(14px*var(--fs,1));color:var(--ink2)}
+.codecard li{margin-bottom:6px}
+
+/* Lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;margin:0}
+dialog.lb::backdrop{background:rgba(10,18,32,.86)}
+.lbin{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px max(3vw,16px)}
+.lbtop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}
+.lbtop h2{color:#fff;font-size:calc(18px*var(--fs,1))}
+.lbclose{font:600 calc(14px*var(--fs,1)) var(--bf);display:inline-flex;align-items:center;gap:8px;background:#fff;color:#172B4D;border:0;border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer}
+.lbclose:focus-visible{outline:3px solid #9CC3FF;outline-offset:3px}
+.lbimg{display:flex;align-items:center;justify-content:center;min-height:0}
+.lbimg img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.lbcap{color:#E6EDF7;font-size:calc(14px*var(--fs,1));max-width:90ch;margin:0 auto;text-align:center}
+
+/* Manual findings */
+.mf{display:grid;gap:18px}
+.mfc{border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden}
+.mfc>header{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.mfc>header h3{display:flex;gap:12px;align-items:baseline}
+.mfc>header h3 span{font-size:calc(14px*var(--fs,1));color:var(--acc)}
+.mfc dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mfc dl>div{padding:16px 22px;border-bottom:1px solid var(--line)}
+.mfc dl>div:nth-child(odd){border-right:1px solid var(--line)}
+.mfc dl>div.full{grid-column:1/-1;border-right:0;background:var(--accl);border-bottom:0}
+.mfc dt{font-family:var(--hf);font-weight:600;font-size:calc(13px*var(--fs,1));letter-spacing:.02em;margin-bottom:6px}
+.mfc dd{margin:0;font-size:calc(14px*var(--fs,1));color:var(--ink2)}
+.mfc dd ul{margin:0;padding-left:18px}
+.mfc dd li{margin-bottom:4px}
+
+/* Matrix */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:calc(14px*var(--fs,1))}
+caption{text-align:left;padding:14px 16px;font-size:calc(13px*var(--fs,1));color:var(--ink2);caption-side:bottom;border-top:1px solid var(--line)}
+th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{font-family:var(--hf);font-size:calc(13px*var(--fs,1));font-weight:600;background:var(--bg2);white-space:nowrap}
+tbody th{font-weight:600;min-width:170px}
+td .s{display:block;font-size:calc(12px*var(--fs,1));color:var(--ink2);margin-top:4px}
+tbody tr:last-child>*{border-bottom:0}
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.ins{border:1px solid var(--line);border-radius:6px;padding:18px;background:var(--bg)}
+.ins h3{font-size:calc(17px*var(--fs,1));margin-bottom:8px}
+.ins p{font-size:calc(14px*var(--fs,1));color:var(--ink2);margin:0}
+
+
+
+/* Key findings */
+.venn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.vcol{padding:20px 20px 14px}
+.vcol+.vcol{border-left:1px solid var(--line)}
+.vcol h4{font-size:calc(17px*var(--fs,1));margin-bottom:12px}
+.vk{display:block;font:600 calc(12px*var(--fs,1)) var(--bf);margin-bottom:4px}
+.vman{border-top:4px solid var(--warn)}.vman .vk{color:var(--warn)}
+.vboth{border-top:4px solid var(--acc);background:var(--accl)}.vboth .vk{color:var(--acc)}
+.vauto{border-top:4px solid var(--ok)}.vauto .vk{color:var(--ok)}
+.vcol ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.vcol li{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:4px;font-size:calc(14px*var(--fs,1))}
+.vcol .it{font-weight:500;color:var(--ink)}
+.vcol .fn{color:var(--ink2);font-size:calc(13px*var(--fs,1))}
+.vcol .wc{font-size:calc(12px*var(--fs,1));color:var(--ink2)}
+.qa{display:grid;gap:16px;margin-top:28px}
+.q{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.q>h3{display:flex;gap:12px;align-items:baseline;padding:16px 20px;background:var(--bg2);border-bottom:1px solid var(--line);font-size:calc(19px*var(--fs,1))}
+.qn{flex:none;font-size:calc(14px*var(--fs,1));color:var(--bg);background:var(--acc);border-radius:4px;padding:2px 8px}
+.qbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:20px}
+.qbody.one{grid-template-columns:minmax(0,1fr)}
+.qbody.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.qbody h4{font-size:calc(16px*var(--fs,1));margin-bottom:8px}
+.qbody p{font-size:calc(15px*var(--fs,1));color:var(--ink2);margin:0 0 10px;max-width:none}
+.qbody p strong{color:var(--ink)}
+.qbody p.big{font-size:calc(17px*var(--fs,1));color:var(--ink)}
+.qbody .verdict{border-left:3px solid var(--acc);background:var(--accl);padding:12px 14px;border-radius:0 4px 4px 0;color:var(--ink);margin:6px 0 0}
+.dots{margin:0;padding-left:20px;font-size:calc(15px*var(--fs,1));color:var(--ink2)}
+.dots li{margin-bottom:8px}
+table.diff th[scope=row]{min-width:120px}
+.jump{font-size:calc(14px*var(--fs,1));font-weight:500;margin:0 0 16px}
+.dashwrap{margin-bottom:32px}
+.dashh{font-size:calc(17px*var(--fs,1));margin-bottom:12px}
+@media (max-width:960px){.venn{grid-template-columns:minmax(0,1fr)}.vcol+.vcol{border-left:0;border-top:1px solid var(--line)}.qbody,.qbody.even{grid-template-columns:minmax(0,1fr)}}
+/* Mission 2 */
+.mission{border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:6px;background:var(--bg);padding:clamp(18px,3vw,28px);display:grid;gap:22px}
+.mhead h3{font-size:calc(clamp(20px,2.2vw,24px)*var(--fs,1));margin:4px 0 14px}
+.mtool{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;background:var(--bg2)}
+.mtool div{padding:10px 14px}.mtool div+div{border-left:1px solid var(--line)}
+.mtool dt{font-size:calc(12px*var(--fs,1));color:var(--ink2)}
+.mtool dd{margin:0;font-weight:500;font-size:calc(14px*var(--fs,1))}
+.mpage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:center}
+.mpage .shot{aspect-ratio:1800/876}
+.mintro{margin:0;font-size:calc(15px*var(--fs,1));color:var(--ink2)}
+.viol{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.viol>header{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.viol h4{font-size:calc(18px*var(--fs,1));display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.vn{font-size:calc(13px*var(--fs,1));color:var(--acc)}
+.steps{list-style:none;margin:0;padding:0}
+.steps>li{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.steps>li:last-child{border-bottom:0}
+.steps h5{margin:2px 0 0;font-family:var(--hf);font-size:calc(14px*var(--fs,1));font-weight:600;color:var(--ink)}
+.steps p{margin:0;font-size:calc(15px*var(--fs,1));color:var(--ink2);max-width:none}
+.steps p strong{color:var(--ink)}
+.steps>li>h5+*{grid-column:2}
+.vdoc{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:16px;align-items:start}
+.vdoc .shot{border:1px solid var(--line);border-radius:6px}
+.vdoc p{margin-bottom:8px}
+pre.code.mini{border-radius:6px;border-top:1px solid #2C3A52;font-size:calc(13px*var(--fs,1));padding:12px}
+.rlink{font-weight:600;white-space:nowrap}
+.cdata{margin:8px 0 0;display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.cdata div{padding:8px 12px;flex:1 1 110px;border-right:1px solid var(--line)}
+.cdata div:last-child{border-right:0}
+.cdata dt{font-size:calc(12px*var(--fs,1));color:var(--ink2)}
+.cdata dd{margin:2px 0 0;font-weight:600;display:flex;align-items:center;gap:6px;color:var(--ink)}
+.cdata .sq{width:16px;height:16px;border-radius:3px;border:1px solid #8A97AB;flex:none}
+@media (max-width:820px){.mtool{grid-template-columns:repeat(2,minmax(0,1fr))}.mtool div:nth-child(3){border-left:0}.mtool div:nth-child(n+3){border-top:1px solid var(--line)}.mpage,.vdoc{grid-template-columns:minmax(0,1fr)}.steps>li{grid-template-columns:minmax(0,1fr);gap:6px}.steps>li>h5+*{grid-column:1}}
+/* Recommendations */
+.recs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rtools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rtools p{margin:0;font-size:calc(14px*var(--fs,1));color:var(--ink2);max-width:80ch}
+details.rec{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+details.rec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:14px 18px;min-height:56px}
+details.rec>summary::-webkit-details-marker{display:none}
+details.rec>summary:hover{background:var(--bg2)}
+details.rec[open]>summary{border-bottom:1px solid var(--line)}
+.rn{font-family:var(--hf);font-weight:700;font-size:calc(17px*var(--fs,1));color:var(--acc)}
+.rt{font-family:var(--hf);font-weight:600;font-size:calc(16px*var(--fs,1))}
+.rw{font-size:calc(12px*var(--fs,1));color:var(--ink2);white-space:nowrap}
+.rbody{padding:16px 18px 20px 76px}
+.rdesc{font-size:calc(15px*var(--fs,1));margin:0 0 16px}
+.based{display:inline-block;font-size:calc(12px*var(--fs,1));color:var(--ink2);margin-left:6px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-bottom:18px}
+.rh{font-family:var(--hf);font-weight:600;color:var(--ink);font-size:calc(14px*var(--fs,1));margin:0 0 8px}
+.wfig{margin:0}
+.wfig figcaption{font-size:calc(12px*var(--fs,1));color:var(--ink2);margin-bottom:6px}
+.anno{margin:0;padding:0;list-style:none;counter-reset:a;display:grid;gap:10px;font-size:calc(14px*var(--fs,1));color:var(--ink2)}
+.anno li{counter-increment:a;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.anno li::before{content:counter(a);width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--bg);font:700 11px/20px var(--bf);text-align:center;margin-top:2px}
+.cblk{margin-top:10px}
+.cblk .codebar button{min-height:32px}
+/* Wireframe kit: greyscale, mid fidelity */
+.wf{background:var(--bg2);border:1px dashed #8A97AB;border-radius:6px;padding:14px;font-size:calc(13px*var(--fs,1));color:var(--ink2);display:grid;gap:10px;line-height:1.45}
+.wf .box{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:9px}
+.wf .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wf .bar.sp{justify-content:space-between}.wf .bar.end{justify-content:flex-end}.wf .bar.even{justify-content:space-around}
+.wf .grow{flex:1 1 140px}
+.wf .wt{color:var(--ink);font-weight:600}
+.wf .ic{width:28px;height:28px;border:1.5px solid #8A97AB;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;position:relative;flex:none;color:var(--ink)}
+.wf .ic.round{border-radius:50%}
+.wf .ic.sel{border-color:var(--ink);border-width:2px}
+.wf .bdg{position:absolute;top:-7px;right:-8px;background:var(--ink);color:var(--bg);font:700 9px/14px var(--bf);min-width:14px;height:14px;border-radius:7px;font-style:normal}
+.wf .fld{border:1.5px solid #8A97AB;border-radius:5px;padding:7px 10px;background:var(--bg);color:var(--ink2)}
+.wf .fld.sm{padding:4px 8px}
+.wf .fld.err{border:2px solid var(--err);color:var(--ink)}
+.wf .emsg{color:var(--err);font-weight:600}
+.wf .lbl{font-weight:600;color:var(--ink)}
+.wf .btn{display:inline-flex;align-items:center;border-radius:5px;padding:5px 12px;font-weight:600;white-space:nowrap}
+.wf .btn.pri{background:#5B6B84;color:#fff}
+.wf .btn.ghostb{border:1.5px solid #8A97AB;color:var(--ink)}
+.wf .foc{outline:3px solid var(--acc);outline-offset:2px;border-radius:4px}
+.wf .tabs{display:flex;gap:16px;border-bottom:1px solid var(--line)}
+.wf .tabs span{padding-bottom:6px}.wf .tabs .on{border-bottom:3px solid var(--ink);color:var(--ink);font-weight:600}
+.wf .pin{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--bg);font:700 11px/1 var(--bf);align-items:center;justify-content:center;flex:none}
+.wf .ln{height:8px;background:var(--line);border-radius:4px}
+.wf .lnk{text-decoration:underline;color:var(--ink)}
+.wf .lnk.in{display:inline}
+.wf .meta{font-size:calc(12px*var(--fs,1));color:var(--ink2)}
+.wf .qt{font-weight:700;color:var(--ink)}
+.wf .img{min-height:90px;border:1px solid var(--line);border-radius:4px;background:repeating-linear-gradient(45deg,var(--line) 0 1px,transparent 1px 10px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);padding:8px}
+.wf .flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr);gap:10px;align-items:center}
+.wf .arrow{font-size:22px;color:var(--ink)}
+.wf .dim{border:1px dashed #8A97AB;border-radius:6px;padding:10px;display:grid;gap:8px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.wf .dimlbl{display:flex;align-items:center;gap:6px;font-size:calc(12px*var(--fs,1))}
+.wf .hdr{gap:10px}
+.wf .logo{font-weight:700;color:var(--ink);border:1.5px solid #8A97AB;border-radius:4px;padding:2px 8px}
+.wf .navic{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.wf .navic em{font-style:normal;font-size:10px;color:var(--ink2);max-width:76px;text-align:center;line-height:1.2}
+.wf .split{display:inline-flex;gap:1px}
+.wf .vhl{font-size:calc(12px*var(--fs,1));border:1px dashed #8A97AB;border-radius:4px;padding:2px 8px;justify-self:start}
+.wf .lb{border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.wf .opt{padding:6px 10px;color:var(--ink)}
+.wf .opt.on{background:var(--accl);outline:2px solid var(--acc);outline-offset:-2px}
+.wf .swrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wf .sw{border-radius:5px;padding:10px 14px;font-size:13px;flex:1 1 200px}
+.wf .sw.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.wf .sq{width:22px;height:22px;border-radius:4px;border:1px solid #8A97AB;flex:none}
+.wf .rg{border:1.5px dashed var(--acc);border-radius:5px;padding:8px;display:grid;gap:6px;align-content:start}
+.wf .rgl{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--acc)}
+.wf .cols{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,.8fr);gap:8px}
+.wf .tgt{display:inline-flex;align-items:center;justify-content:center;border:1px dashed #8A97AB;color:var(--ink)}
+.wf .tgt.s{width:16px;height:16px;font-size:10px}
+.wf .tgt.l{width:44px;height:44px}
+.wf .lnkbox{display:inline-flex;align-items:center;gap:6px;border:1.5px dotted var(--acc);border-radius:4px;padding:2px 6px;color:var(--ink);text-decoration:underline}
+/* Reflection */
+.refl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.refl ul{padding-left:20px;font-size:calc(15px*var(--fs,1));color:var(--ink2);margin:10px 0 0}
+.refl li{margin-bottom:8px}
+.refx h4{font-size:calc(16px*var(--fs,1));margin:18px 0 6px}
+.refx p{font-size:calc(15px*var(--fs,1));color:var(--ink);margin:0}
+.prompt{border:1px dashed var(--warn);background:var(--warnl);border-radius:6px;padding:16px 18px;margin-top:12px}
+.prompt h4{font-size:calc(15px*var(--fs,1));margin-bottom:4px}
+.prompt p{font-size:calc(14px*var(--fs,1));color:var(--ink);margin:0}
+.refs{font-size:calc(14px*var(--fs,1));padding-left:20px;color:var(--ink2)}
+.refs li{margin-bottom:6px}
+footer{padding:28px 0 40px;font-size:calc(13px*var(--fs,1));color:var(--ink2)}
+footer p{max-width:none;margin:0}
+
+@media (max-width:960px){
+  .hero,.lh,.two,.codecard,.refl{grid-template-columns:minmax(0,1fr)}
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .dpanel+.dpanel{border-left:0;border-top:1px solid var(--line)}
+  .wave,.insights{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rgrid{grid-template-columns:minmax(0,1fr)}
+  .rbody{padding-left:18px}
+}
+@media (max-width:640px){
+  .process{grid-template-columns:minmax(0,1fr)}
+  .process li+li{border-left:0;border-top:1px solid var(--line)}
+  .process li+li::before{display:none}
+  .wave,.insights,.cls,.mfc dl{grid-template-columns:minmax(0,1fr)}
+  .wg.span2{grid-column:auto}
+  .mfc dl>div:nth-child(odd){border-right:0}
+  details.panel ol{columns:1}
+  .fbody{padding-left:16px}
+  details.f>summary{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px}
+  details.f>summary .chip{grid-column:2;justify-self:start}
+  details.rec>summary{grid-template-columns:36px minmax(0,1fr) auto;row-gap:6px}
+  details.rec>summary .chip{grid-column:2;justify-self:start}
+  details.rec>summary .rw{grid-column:2}
+  details.rec>summary .chev{grid-row:1;grid-column:3}
+  .wf .flow{grid-template-columns:minmax(0,1fr)}.wf .arrow{transform:rotate(90deg);justify-self:center}
+  .wf .cols{grid-template-columns:minmax(0,1fr)}
+  table{font-size:calc(13px*var(--fs,1))}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .stack th,.stack td{display:flow-root;border:0;padding:4px 0}
+  .stack td{padding-inline-start:7.5em}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:600;color:var(--ink);font-size:calc(12px*var(--fs,1))}
+}
+@media print{
+  .nav,.skip,.codebar button{display:none}
+  section.band{break-inside:avoid-page}
+  details>*{display:block}
+}
+
+
+/* Dark theme */
+.ring .trk{stroke:var(--line)}.ring .arc{stroke:var(--warn)}.ring .rt{fill:var(--ink)}.ring .rs{fill:var(--ink2)}
+html.dark{color-scheme:dark;--bg:#0F1726;--bg2:#172235;--ink:#E6EDF7;--ink2:#A9B6C9;--acc:#8AB4F8;--accl:#1B2B47;--ok:#5CC59A;--okl:#12302A;--warn:#F0B266;--warnl:#33260F;--err:#FF8A80;--errl:#3A1A1A;--line:#2C3A52}
+html.dark .prefs{box-shadow:0 16px 40px rgba(0,0,0,.5)}
+html.dark .seg span,html.dark .size button,html.dark .ghost{border-color:#5B6B84}
+html.dark .codebar{background:#1B2B47}
+html.dark .lbimg img{background:#fff}
+/* Display settings */
+.pbtn{flex:none;display:inline-flex;align-items:center;gap:8px;font:600 calc(14px*var(--fs,1)) var(--bf);color:var(--acc);background:var(--bg);border:1.5px solid var(--acc);border-radius:4px;min-height:40px;padding:0 14px;cursor:pointer}
+.pbtn:hover,.pbtn[aria-expanded=true]{background:var(--acc);color:var(--bg)}
+.pbtn svg{width:16px;height:16px}
+.prefs{position:fixed;z-index:40;top:62px;right:max(4vw,16px);width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 16px 40px rgba(23,43,77,.2);padding:18px 20px 20px}
+.prefs[hidden]{display:none}
+.prefs .ph2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.prefs h2{font-size:calc(18px*var(--fs,1))}
+.prefs .hint{font-size:calc(13px*var(--fs,1));color:var(--ink2);margin:0 0 12px}
+.prefs fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0}
+.prefs legend{font-family:var(--hf);font-weight:600;font-size:calc(14px*var(--fs,1));padding:0;margin-bottom:8px;float:left;width:100%}
+.prefs legend+*{clear:both}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid #8A97AB;border-radius:4px;font-size:calc(14px*var(--fs,1));font-weight:500;cursor:pointer}
+.seg input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.size{display:flex;align-items:center;gap:8px}
+.size button,.ghost{white-space:nowrap;font:600 calc(15px*var(--fs,1)) var(--bf);min-width:44px;min-height:40px;border:1.5px solid #8A97AB;border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0 12px}
+.size button:hover,.ghost:hover{background:var(--bg2)}
+.size output{min-width:56px;text-align:center;font-weight:600}
+.tog{display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer}
+.tog input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none;cursor:pointer}
+.tog b{display:block;font-weight:600;font-size:calc(14px*var(--fs,1))}
+.tog small{display:block;font-size:calc(13px*var(--fs,1));color:var(--ink2)}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.pfoot p{margin:0;font-size:calc(12px*var(--fs,1));color:var(--ink2)}
+/* Preference effects */
+html.lh-1 :is(body,p,li,dd,dt,td,th,figcaption){line-height:1.9!important}
+html.lh-2 :is(body,p,li,dd,dt,td,th,figcaption){line-height:2.2!important}
+html.ps main :is(p,li){margin-bottom:2em!important}
+html.ps .mfc dd li{margin-bottom:1.2em!important}
+html.ts body *:not(svg *):not(pre *){letter-spacing:.12em!important;word-spacing:.16em!important}
+html.ff{--bf:"Atkinson Hyperlegible",system-ui,sans-serif;--hf:"Atkinson Hyperlegible",system-ui,sans-serif}
+.bio b{font-weight:700}
+.bio-w{position:relative}.bio-w>.vh{left:0;top:0}
+@media (max-width:640px){.pbtn .lbl{display:none}.prefs{top:58px;right:16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- Reusable status icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-fail" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 1.5L15 14H1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 6v3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="11.8" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-pass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="4.6" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="masthead">
+  <div class="wrap crumb">
+    <strong>QUORA | ACCESSIBILITY EVALUATION</strong>
+    <span aria-hidden="true">/</span>
+    <span>Comparative audit report</span>
+    <span aria-hidden="true">/</span>
+    <span>WCAG 2.2 Level AA reference</span>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Report sections">
+  <div class="navin">
+  <ol>
+    <li><a href="#overview"><span class="n">01</span>Overview</a></li>
+    <li><a href="#findings"><span class="n">02</span>Key findings</a></li>
+    <li><a href="#manual"><span class="n">03</span>Manual testing</a></li>
+    <li><a href="#automated"><span class="n">04</span>Automated testing</a></li>
+    <li><a href="#comparative"><span class="n">05</span>Comparison</a></li>
+    <li><a href="#recommendations"><span class="n">06</span>Recommendations</a></li>
+    <li><a href="#methodology"><span class="n">07</span>Methodology</a></li>
+    <li><a href="#reflection"><span class="n">08</span>Reflection</a></li>
+  </ol>
+  <button type="button" class="pbtn" id="pbtn" aria-label="Display settings" aria-expanded="false" aria-controls="prefs"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h7M13 4h1M2 12h1M7 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="lbl">Display settings</span></button>
+  </div>
+</nav>
+
+<div class="prefs" id="prefs" role="region" aria-labelledby="prefs-h" hidden>
+  <div class="ph2"><h2 id="prefs-h">Display settings</h2><button type="button" class="ghost" id="pclose" aria-label="Close display settings">✕</button></div>
+  <p class="hint">Adjust how this report reads. Settings are saved in this browser.</p>
+  <fieldset>
+    <legend>Theme</legend>
+    <div class="seg"><label><input type="radio" name="th" value="system" checked><span>Match device</span></label><label><input type="radio" name="th" value="light"><span>Light</span></label><label><input type="radio" name="th" value="dark"><span>Dark</span></label></div>
+  </fieldset>
+  <fieldset>
+    <legend>Text size</legend>
+    <div class="size"><button type="button" id="fsdown" aria-label="Decrease text size">A−</button><output id="fsout" aria-live="polite">100%</output><button type="button" id="fsup" aria-label="Increase text size">A+</button></div>
+  </fieldset>
+  <fieldset>
+    <legend>Line spacing</legend>
+    <div class="seg"><label><input type="radio" name="lh" value="0" checked><span>Default</span></label><label><input type="radio" name="lh" value="1"><span>Relaxed</span></label><label><input type="radio" name="lh" value="2"><span>Loose</span></label></div>
+  </fieldset>
+  <fieldset>
+    <legend>Reading aids</legend>
+    <label class="tog"><input type="checkbox" id="o-ps"><span><b>Extra paragraph spacing</b><small>More space between paragraphs and list items.</small></span></label>
+    <label class="tog"><input type="checkbox" id="o-ts"><span><b>Letter and word spacing</b><small>Wider spacing, per WCAG 1.4.12 Text Spacing.</small></span></label>
+    <label class="tog"><input type="checkbox" id="o-bio"><span><b>Bionic reading</b><small>Bolds the start of each word to guide the eye. Visual only; screen readers read text normally.</small></span></label>
+    <label class="tog"><input type="checkbox" id="o-ff"><span><b>High-legibility font</b><small>Switches to Atkinson Hyperlegible, designed for low-vision readers.</small></span></label>
+  </fieldset>
+  <div class="pfoot"><button type="button" class="ghost" id="preset">Reset all</button><p>Your browser zoom also works alongside these.</p></div>
+</div>
+
+<main id="main" tabindex="-1">
+<!-- 01 OVERVIEW -->
+<section class="band" id="overview" aria-labelledby="h-overview">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Section 01 · Executive overview</span>
+        <h1 id="h-overview">Accessibility evaluation of Quora</h1>
+        <p class="lead">A comparative assessment of automated accessibility tools and manual usability testing.</p>
+        <p class="jump"><a href="#findings">Read the key findings first</a> · <a href="#manual">Manual testing</a> · <a href="#automated">Automated testing</a> · <a href="#mission2">Mission 2</a></p>
+        <p>This study evaluates the accessibility of Quora through a combination of automated accessibility testing and manual interaction-based assessment. Google Lighthouse and WAVE by WebAIM were used to identify potential WCAG violations and technical accessibility issues. Manual testing using keyboard navigation and Apple VoiceOver was conducted to understand how these issues affect actual interaction and content consumption.</p>
+      </div>
+      <dl class="meta" aria-label="Evaluation details">
+        <dt>Website evaluated</dt><dd>Quora</dd>
+        <dt>URL</dt><dd><a href="https://www.quora.com/">https://www.quora.com/</a></dd>
+        <dt>Automated tools</dt><dd>Google Lighthouse 13.5.0; WAVE by WebAIM</dd>
+        <dt>Manual testing</dt><dd>Keyboard navigation; Apple VoiceOver</dd>
+        <dt>Evaluation date</dt><dd><time datetime="2026-11-29">29 November 2026</time></dd>
+        <dt class="grp">Researcher</dt><dd class="grp">Aadit Litake</dd>
+        <dt>Course</dt><dd>INST631</dd>
+        <dt>Instructor</dt><dd>Saloni Chopra</dd>
+      </dl>
+    </div>
+
+</div>
+  </div>
+</section>
+
+<!-- 02 KEY FINDINGS -->
+<section class="band alt" id="findings" aria-labelledby="h-find">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 02 · Key findings</span>
+      <h2 id="h-find">Automated tools found what was broken in the code. Manual testing showed what it was like to use.</h2>
+      <p>The two methods overlapped less than I expected. Each one found problems the other could not, and where they did meet, they described the same problem from opposite sides.</p>
+    </div>
+
+    <h3 class="vh">At a glance: who caught what</h3>
+    <div class="venn">
+      <div class="vcol vman" aria-labelledby="vc1"><h4 id="vc1"><span class="vk">Only manual testing</span>Keyboard and VoiceOver</h4><ul><li><span class="it">Keyboard navigation through question creation was difficult</span><span class="wc">2.1.1, 2.4.3</span></li><li><span class="it">The switch to the duplicate-question warning was hard to follow</span><span class="wc">2.4.3, 4.1.2</span></li><li><span class="it">The validation message was not announced by VoiceOver</span><span class="wc">4.1.3, 3.3.1</span></li><li><span class="it">Announcements were hard to match to what was on screen</span><span class="wc">1.3.1, 1.3.2</span></li><li><span class="it">Controls did something other than expected; I could not expand an image</span><span class="wc">4.1.2, 3.2</span></li><li><span class="it">The busy feed was overwhelming to listen to</span><span class="wc">Usability</span></li></ul></div>
+      <div class="vcol vboth" aria-labelledby="vc2"><h4 id="vc2"><span class="vk">Both methods</span>The same problem, seen from two sides</h4><ul><li><span class="it">Controls built from generic elements</span><span class=fn>Lighthouse: pop-up trigger divs with invalid ARIA and an unnamed button. VoiceOver: controls behaved unpredictably.</span><span class="wc">4.1.2</span></li><li><span class="it">Nothing to navigate by</span><span class=fn>Lighthouse and WAVE: no headings, skip link or landmarks. VoiceOver: the page felt unusable, likely because there were no headings or landmarks to jump between.</span><span class="wc">2.4.1, 1.3.1</span></li></ul></div>
+      <div class="vcol vauto" aria-labelledby="vc3"><h4 id="vc3"><span class="vk">Only automated tools</span>WAVE and Lighthouse</h4><ul><li><span class="it">"Add question" button contrast is 3.99:1; it looked fine to me</span><span class="wc">1.4.3</span></li><li><span class="it">11 images without alt text, mostly small icons</span><span class="wc">1.1.1</span></li><li><span class="it">Search box: no label (WAVE) and invalid ARIA values (Lighthouse)</span><span class="wc">1.3.1, 4.1.2</span></li><li><span class="it">Touch targets too small: "2y" timestamp and a Space link</span><span class="wc">2.5.8</span></li><li><span class="it">11 redundant links</span><span class="wc">2.4.4</span></li></ul></div>
+    </div>
+
+    <div class="qa">
+      <article class="q" aria-labelledby="q1">
+        <h3 id="q1"><span class="qn">Q1</span>What similarities and differences did I find between manual and automated testing?</h3>
+        <div class="qbody one">
+          <div>
+            <h4>Similarities</h4>
+            <ul class="dots">
+              <li>Both pointed to the same root cause: Quora builds many controls from generic <code>div</code>s instead of real buttons and links, and gives the page no headings or landmarks.</li>
+              <li>Both were affected by the page being dynamic. WAVE's counts changed between runs (10 errors, then 12), and the busy, changing feed was what made VoiceOver so overwhelming.</li>
+              <li>Neither gave a complete picture on its own.</li>
+            </ul>
+          </div>
+          <div class="tblwrap" tabindex="0" role="region" aria-label="Differences between automated and manual testing, scrollable">
+            <table class="stack diff">
+              <caption>Differences between the two methods, as experienced in this study.</caption>
+              <thead><tr><th scope="col">Aspect</th><th scope="col">Automated (WAVE, Lighthouse)</th><th scope="col">Manual (keyboard, VoiceOver)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">What it tests</th><td data-l="Automated">The code, against fixed rules</td><td data-l="Manual">Whether a person can complete a task</td></tr>
+                <tr><th scope="row">Scope here</th><td data-l="Automated">The homepage, one page load at a time</td><td data-l="Manual">The homepage and the question-creation journey</td></tr>
+                <tr><th scope="row">Output</th><td data-l="Automated">Counts, exact elements and WCAG criteria</td><td data-l="Manual">Observations, frustrations and their impact</td></tr>
+                <tr><th scope="row">Judging severity</th><td data-l="Automated">Cannot: 11 alt text errors looked serious but were mostly small icons</td><td data-l="Manual">Shows what actually stops a task</td></tr>
+                <tr><th scope="row">Consistency</th><td data-l="Automated">Counts changed between runs, and the tools disagreed about the search label</td><td data-l="Manual">Depends on the tester; my inexperience with VoiceOver shaped the results</td></tr>
+                <tr><th scope="row">Speed</th><td data-l="Automated">Minutes</td><td data-l="Manual">Much slower</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="q" aria-labelledby="q2">
+        <h3 id="q2"><span class="qn">Q2</span>What did I catch that the automated tools missed, and the other way round?</h3>
+        <div class="qbody even">
+          <div>
+            <h4>Manual testing caught</h4>
+            <p>Everything about <strong>doing a task</strong>. Trying to ask a question, I found the keyboard journey difficult, lost track when the duplicate-question warning appeared, and never heard the validation message. With VoiceOver, controls did unexpected things and I could not work out how to expand an image. The automated tools never tested the question journey at all; they only checked the homepage. Lighthouse even lists focus, tab order and new-content items as "additional items to manually check" that it cannot evaluate itself.</p>
+          </div>
+          <div>
+            <h4>The automated tools caught</h4>
+            <p>Problems that are <strong>invisible on screen</strong>. The "Add question" button looked readable to me, but WAVE measured it at 3.99:1, below the 4.5:1 minimum. Missing alt text, the search box's broken ARIA references, small touch targets and the missing headings and landmarks all sit in the code. I would not have found them, or been able to name them precisely, as a beginner with VoiceOver.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="q" aria-labelledby="q3">
+        <h3 id="q3"><span class="qn">Q3</span>Did either method help me understand the usability of the page better, and why?</h3>
+        <div class="qbody one">
+          <p class="big">Manual testing did. It let me analyse my frustrations in detail and describe them professionally, and it showed what using Quora is actually like. With VoiceOver I could barely use the page, and the feed was overstimulating. No score or error count conveyed that.</p>
+          <p>The automated tools helped in a different way: they explained <strong>why</strong>. Learning that the page has no headings or landmarks, and that many controls are generic <code>div</code>s with invalid ARIA, made sense of my VoiceOver experience, because those are exactly what a screen-reader user relies on to move around and understand controls. One caveat: as a new VoiceOver user, part of my difficulty was my own inexperience, which is why I would repeat the test with an experienced user.</p>
+          <p class="verdict">Manual testing told me <strong>how usable</strong> the page is. Automated testing told me <strong>where to start fixing it</strong>. A useful evaluation needs both.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 04 MANUAL -->
+<section class="band" id="manual" aria-labelledby="h-manual">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 03 · Manual testing</span>
+      <h2 id="h-manual">What keyboard and VoiceOver testing revealed</h2>
+      <p>Four documented observations, mainly from the question-creation journey. Each is an observed barrier; where noted, the technical cause still needs verification.</p>
+    </div>
+    <div class="mf" id="manual-list"></div>
+  </div>
+</section>
+
+<!-- 03 AUTOMATED -->
+<section class="band alt" id="automated" aria-labelledby="h-auto">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 04 · Automated testing</span>
+      <h2 id="h-auto">What the tools reported</h2>
+      <p>Results from each tool are kept separate. Open any item for what it means and how it may affect users.</p>
+    </div>
+
+
+    <div class="dashwrap">
+    <h3 class="dashh">Summary of automated results</h3>
+    <div class="dash">
+      <div class="dpanel">
+        <h3>GOOGLE LIGHTHOUSE</h3>
+        <p class="src">Accessibility category · Lighthouse 13.5.0</p>
+        <div class="big">
+          <svg class="ring" viewBox="0 0 100 100" role="img" aria-labelledby="ring1t">
+            <title id="ring1t">Lighthouse accessibility score: 63 out of 100</title>
+            <circle cx="50" cy="50" r="42" fill="none" class="trk" stroke="#DCE2EA" stroke-width="9"/>
+            <circle cx="50" cy="50" r="42" fill="none" class="arc" stroke="#A45C00" stroke-width="9" stroke-linecap="round" stroke-dasharray="166.2 263.9" transform="rotate(-90 50 50)"/>
+            <text x="50" y="58" text-anchor="middle" font-size="26" class="rt" fill="#172B4D">63</text>
+          </svg>
+          <div>
+            <span class="chip c-alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Needs improvement</span>
+            <p style="font-size:calc(13px*var(--fs,1));color:var(--ink2);margin:8px 0 0">Lighthouse's 50–89 band. Score out of 100.</p>
+          </div>
+        </div>
+        <dl class="tiles dl0">
+          <div class="tile"><dt>Passed audits</dt><dd>15</dd></div>
+          <div class="tile"><dt>Additional items to check manually</dt><dd>10</dd></div>
+        </dl>
+      </div>
+      <div class="dpanel">
+        <h3>WAVE BY WEBAIM</h3>
+        <p class="src">Run 2 (matches the screenshots), with run 1 below each figure. Only errors and contrast errors indicate likely failures.</p>
+        <dl class="tiles dl0">
+          <div class="tile"><dt>Errors<span class="k chip c-fail"><svg aria-hidden="true"><use href="#i-fail"/></svg>Error</span></dt><dd>12</dd><dd class="r1">Run 1: 10</dd></div>
+          <div class="tile"><dt>Contrast errors<span class="k chip c-fail"><svg aria-hidden="true"><use href="#i-fail"/></svg>Error</span></dt><dd>7</dd><dd class="r1">Run 1: 2</dd></div>
+          <div class="tile"><dt>Alerts<span class="k chip c-alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Review</span></dt><dd>16</dd><dd class="r1">Run 1: 10</dd></div>
+          <div class="tile"><dt>Features<span class="k chip c-pass"><svg aria-hidden="true"><use href="#i-pass"/></svg>Positive</span></dt><dd>13</dd><dd class="r1">Run 1: 7</dd></div>
+          <div class="tile"><dt>Structural elements<span class="k chip c-info"><svg aria-hidden="true"><use href="#i-info"/></svg>Informational</span></dt><dd>19</dd><dd class="r1">Run 1: 4</dd></div>
+          <div class="tile"><dt>ARIA indicators<span class="k chip c-info"><svg aria-hidden="true"><use href="#i-info"/></svg>Informational</span></dt><dd>471</dd><dd class="r1">Run 1: 206</dd></div>
+          <div class="tile"><dt>AIM score (0–10 scale, not a percentage)</dt><dd>7<small> / 10</small></dd><dd class="r1">Run 1: 7.7</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="note" role="note">
+      <svg width="16" height="16" aria-hidden="true" style="color:var(--acc)"><use href="#i-info"/></svg>
+      <p><strong>Reading these figures.</strong> Automated testing identifies only a subset of accessibility issues. Manual testing remains necessary to evaluate actual usability and interaction. The Lighthouse score (0–100) and WAVE AIM score (0–10) use different methods and are not directly comparable. The 471 ARIA indicators (206 in run 1) mark where ARIA is used on the page; they are not errors. WAVE was run twice because the personalised feed changes on every load; see <a href="#mission2">Mission 2</a> below.</p>
+        </div>
+
+    <!-- Mission 2 -->
+    <div class="mission" id="mission2" aria-labelledby="h-m2">
+      <div class="mhead">
+        <span class="eyebrow">Mission 2 · Automated accessibility testing</span>
+        <h3 id="h-m2">Three violations flagged by WAVE, examined in depth</h3>
+        <dl class="mtool">
+          <div><dt>Tool used</dt><dd><strong>WAVE by WebAIM</strong></dd></div>
+          <div><dt>Cross-checked with</dt><dd>Google Lighthouse 13.5.0</dd></div>
+          <div><dt>Page tested</dt><dd>Quora homepage, logged in</dd></div>
+          <div><dt>Date</dt><dd><time datetime="2026-11-29">29 Nov 2026</time></dd></div>
+        </dl>
+      </div>
+      <div class="note warn" role="note" style="margin-top:0">
+        <svg width="16" height="16" aria-hidden="true" style="color:var(--warn)"><use href="#i-alert"/></svg>
+        <p><strong>WAVE was run twice.</strong> The logged-in feed is personalised and loads different content on each visit, so the counts changed between runs: <strong>run 1</strong> found 10 errors, 2 contrast errors and 10 alerts; <strong>run 2</strong>, shown in the screenshots, found 12 errors, 7 contrast errors and 16 alerts (the summary above). The same three violations appear in both runs, and Lighthouse independently flagged all three. That automated results shift on dynamic pages is itself a limitation of automated testing.</p>
+      </div>
+      <div class="mpage">
+        <figure class="ev"><div class="shot mshot" data-i="0"></div><figcaption><div class="row"><span class="tag">Screenshot</span><span class="tag">Page evaluated</span></div><h4>Quora homepage as tested</h4><p>Logged-in homepage (dark theme): icon navigation, search box, Spaces column, feed and advertisement column.</p></figcaption></figure>
+        <p class="mintro">Each violation below follows the same five steps: <strong>document</strong> the issue, <strong>explain</strong> what the tool reports and the WCAG guideline, <strong>evaluate</strong> whether the tool is right, <strong>reflect</strong> on who is affected, and <strong>suggest</strong> an improvement. Full wireframes and code for each fix are in Section 06.</p>
+      </div>
+
+      <article class="viol" aria-labelledby="v1">
+        <header><h4 id="v1"><span class="vn">Violation 1</span>Missing alternative text</h4><span class="chip c-alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Partly agree: real failure, lower impact</span></header>
+        <ol class="steps">
+          <li><h5>1 · Document the issue</h5>
+            <div class="vdoc"><div class="shot mshot" data-i="2"></div><div>
+              <p>WAVE reported <strong>9 "Missing alternative text" errors in run 1 and 11 in run 2</strong> (screenshot). Lighthouse flagged the same problem ("Image elements do not have [alt] attributes"), and its report shows the failing images are <strong>18×18 px and 36×36 px icons</strong>. In the screenshot, the red icons sit on the <strong>Space avatars in the left column</strong> (Evergreen Physio, MISSION JEE, Writing, Education and others) and on an advertiser's logo. The pattern WAVE detects is an image with no <code>alt</code> attribute:</p>
+              <pre class="code mini" tabindex="0"><code>&lt;img src="…/space-avatar.jpg"&gt;   &lt;!-- no alt attribute --&gt;
+Evergreen Physio</code></pre></div></div></li>
+          <li><h5>2 · Explain the finding</h5>
+            <p>WAVE says an image has no alternative text, so assistive technology has nothing to announce for it. This relates to <strong>WCAG 1.1.1 Non-text Content (Level A)</strong>: all non-text content needs a text alternative that serves the same purpose, unless it is purely decorative.</p></li>
+          <li><h5>3 · Evaluate the finding</h5>
+            <p><strong>I partly agree.</strong> The failure is real: an <code>&lt;img&gt;</code> either has an <code>alt</code> attribute or it does not, and Lighthouse confirmed it independently. But the count overstates the impact. The screenshot shows that most flagged images are <strong>Space avatars placed next to the Space's visible name</strong>, so no information is lost; they are decorative and only need <code>alt=""</code>. The barrier is noise rather than missing content, because without any <code>alt</code> some screen readers read out the image's file name or URL. The tool cannot tell decorative images from informative ones, so this needs a manual check of each image, including whether images inside answers, such as the captioned photo in the feed, have meaningful alt text.</p></li>
+          <li><h5>4 · Reflect on usability</h5>
+            <p><strong>Who is affected:</strong> blind and low-vision screen-reader users. The Spaces column is a navigation list, so a VoiceOver user moving through it may hear an unlabelled image, or a long file name, before each Space name, repeated eleven times. That <strong>slows navigation and makes the list harder to understand</strong>. If any answer images lack alt text too, the impact is far worse: many Quora answers are captioned images, and a screen-reader user would miss the answer itself.</p></li>
+          <li><h5>5 · Suggest an improvement</h5>
+            <p>Give the Space avatars <code>alt=""</code>, since the name beside them already identifies the Space. That is a one-line fix in the shared avatar component that clears most of the errors at once. Give informative images, such as answer images and advertiser logos with no text beside them, alt text that describes them, including any words in the image. For the overall experience, prompt contributors to describe an image when they upload it to an answer. <a href="#recommendations" class="rlink" data-rec="4">See recommendation R4</a>.</p></li>
+        </ol>
+      </article>
+
+      <article class="viol" aria-labelledby="v2">
+        <header><h4 id="v2"><span class="vn">Violation 2</span>Missing form label on the search box</h4><span class="chip c-alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Partly agree: needs manual testing</span></header>
+        <ol class="steps">
+          <li><h5>1 · Document the issue</h5>
+            <div class="vdoc"><div class="shot mshot" data-i="3"></div><div>
+              <p>WAVE reported <strong>1 "Missing form label" error</strong> in both runs. In the screenshot, WAVE outlines the "Search Quora" input with a red dotted line, and its green ARIA tag lists the same attributes found in the inspected HTML, with no label:</p>
+              <pre class="code mini" tabindex="0"><code>&lt;input type="text" role="combobox"
+  placeholder="Search Quora" autocomplete="off"
+  aria-controls="selector:1" aria-haspopup="listbox"
+  aria-autocomplete="list" aria-expanded="false"
+  aria-activedescendant="selector-option-0"&gt;</code></pre></div></div></li>
+          <li><h5>2 · Explain the finding</h5>
+            <p>WAVE says the form control has no associated label: there is no <code>&lt;label&gt;</code>, <code>aria-label</code>, <code>aria-labelledby</code> or <code>title</code>. This relates to <strong>WCAG 1.3.1 Info and Relationships (A)</strong>, <strong>3.3.2 Labels or Instructions (A)</strong> and <strong>4.1.2 Name, Role, Value (A)</strong>.</p></li>
+          <li><h5>3 · Evaluate the finding</h5>
+            <p><strong>I partly agree.</strong> WAVE is right that there is no real label; the only text is the placeholder. However, browsers can use a placeholder as a fallback accessible name, which is why <strong>Lighthouse passed</strong> its label audit for the same page. Lighthouse did, however, fail this same input on a different rule, <strong>"ARIA attributes do not have valid values"</strong>, which supports the concern about its ARIA references. So the input may still be announced as "Search Quora, combo box", and the tools' disagreement means this <strong>needs manual testing with VoiceOver</strong> to confirm what users actually hear. Even if it is announced, placeholder-only labelling is fragile: the text disappears as soon as the user types, and support varies across assistive technologies. The markup points <code>aria-activedescendant</code> at an option while the list is collapsed, which is the likely cause of that Lighthouse failure.</p></li>
+          <li><h5>4 · Reflect on usability</h5>
+            <p><strong>Who is affected:</strong> screen-reader users, who may not hear what the field is for; voice-control users, who say a control's name ("click Search") to use it; and people with memory or cognitive difficulties, who lose the prompt once they start typing. Search is one of the main ways to find content on Quora, so confusion here can stop someone from <strong>navigating to the questions they came for</strong>.</p></li>
+          <li><h5>5 · Suggest an improvement</h5>
+            <p>Add a persistent label, either a visually hidden <code>&lt;label for&gt;</code> or <code>aria-label="Search Quora"</code>, and keep the placeholder as a visual hint only. Set <code>aria-activedescendant</code> only while the suggestion list is open. This also helps voice-control users and anyone who forgets the prompt mid-search. <a href="#recommendations" class="rlink" data-rec="6">See recommendation R6</a>.</p></li>
+        </ol>
+      </article>
+
+      <article class="viol" aria-labelledby="v3">
+        <header><h4 id="v3"><span class="vn">Violation 3</span>Very low colour contrast</h4><span class="chip c-pass"><svg aria-hidden="true"><use href="#i-pass"/></svg>Agree: genuine barrier</span></header>
+        <ol class="steps">
+          <li><h5>1 · Document the issue</h5>
+            <div class="vdoc"><div class="shot mshot" data-i="4"></div><div>
+              <p>WAVE reported <strong>2 "Very low contrast" errors in run 1 and 7 in run 2</strong>, and Lighthouse also flagged "Background and foreground colors do not have a sufficient contrast ratio." <strong>Both tools identify the same element</strong>; Lighthouse lists it as <code>button.puppeteer_test_add_question_button</code>. The screenshot shows one instance in WAVE's Contrast panel, the <strong>"Add question" button</strong> in the header:</p>
+              <dl class="cdata"><div><dt>Foreground</dt><dd><span class="sq" style="background:#FFFFFF"></span>#FFFFFF</dd></div><div><dt>Background</dt><dd><span class="sq" style="background:#F52936"></span>#F52936</dd></div><div><dt>Ratio</dt><dd><strong>3.99:1</strong></dd></div><div><dt>Text size</dt><dd>Normal</dd></div><div><dt>WCAG AA</dt><dd><span class="chip c-fail"><svg aria-hidden="true"><use href="#i-fail"/></svg>Fail</span></dd></div></dl></div></div></li>
+          <li><h5>2 · Explain the finding</h5>
+            <p>WAVE says the contrast between the text and its background is below the minimum. This relates to <strong>WCAG 1.4.3 Contrast (Minimum) (Level AA)</strong>: normal text needs at least <strong>4.5:1</strong>, and large text (24px, or about 19px bold) needs at least <strong>3:1</strong>.</p></li>
+          <li><h5>3 · Evaluate the finding</h5>
+            <p><strong>I agree.</strong> Contrast is a measurable rule, two tools flagged it, and the "Add question" instance is clear-cut: white text on #F52936 is 3.99:1, below the 4.5:1 needed for normal-size text. The button label is not large enough to qualify for the 3:1 large-text threshold, and an active button is not exempt. The near miss does not soften the failure; it shows how easy the fix is. The other six instances still need checking one by one. As WAVE's panel itself warns, it cannot measure text over gradients, filters or transparent backgrounds, and the page was tested in dark mode, so light mode needs checking too.</p></li>
+          <li><h5>4 · Reflect on usability</h5>
+            <p><strong>Who is affected:</strong> people with low vision, older users, people with colour-vision differences (white on saturated red is hard to read for some forms of colour blindness), and anyone using a phone in bright light. "Add question" is Quora's <strong>main call to action</strong>, the entry point for contributing at all. If its label is hard to read, users may not recognise the control or may hesitate to use it, which affects both interaction and participation.</p></li>
+          <li><h5>5 · Suggest an improvement</h5>
+            <p>Darken the button red slightly: <strong>#E0242F with white text gives 4.71:1</strong> and keeps Quora's brand colour recognisable. Define it as a design token so every red button updates at once, then re-test the other six instances in both themes. A clearer call to action benefits every user, not only those with low vision. <a href="#recommendations" class="rlink" data-rec="8">See recommendation R8</a>.</p></li>
+        </ol>
+      </article>
+    </div>
+    <!-- A. Lighthouse -->
+    <div class="sub">
+      <div class="subhd"><h3>A. Google Lighthouse</h3><p>Version 13.5.0 · Accessibility category</p></div>
+      <div class="lh">
+        <div class="scorecard">
+          <svg class="ring" viewBox="0 0 100 100" role="img" aria-labelledby="ring2t">
+            <title id="ring2t">Accessibility score: 63 out of 100</title>
+            <circle cx="50" cy="50" r="42" fill="none" class="trk" stroke="#DCE2EA" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" class="arc" stroke="#A45C00" stroke-width="8" stroke-linecap="round" stroke-dasharray="166.2 263.9" transform="rotate(-90 50 50)"/>
+            <text x="50" y="55" text-anchor="middle" font-size="24" class="rt" fill="#172B4D">63</text>
+            <text x="50" y="70" text-anchor="middle" font-size="9" font-family="Poppins,sans-serif" font-weight="400" class="rs" fill="#455468">/ 100</text>
+          </svg>
+          <p class="cap">63/100 – Accessibility<br>Captured 29 Nov 2026, 5:15 PM EST · emulated desktop</p>
+          <dl>
+            <dt>Failed audits</dt><dd>9</dd>
+            <dt>Passed audits</dt><dd>15</dd>
+            <dt>Additional manual checks</dt><dd>10</dd>
+            <dt>Not applicable</dt><dd>39</dd>
+          </dl>
+        </div>
+        <div>
+          <h4 style="margin-bottom:12px">Failed audits (8 scored, 1 unscored)</h4>
+          <div class="findings" id="lh-findings"></div>
+          <details class="panel">
+            <summary><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>Additional items to check manually (10)</summary>
+            <p style="font-size:calc(14px*var(--fs,1));color:var(--ink2);padding:0 20px 0 50px;margin:0 0 10px">Lighthouse lists these but does not evaluate them. They are not passes.</p>
+            <ol>
+              <li>Interactive controls are keyboard focusable.</li>
+              <li>Interactive elements indicate their purpose and state.</li>
+              <li>The page has a logical tab order.</li>
+              <li>Visual order follows DOM order.</li>
+              <li>Focus is not accidentally trapped.</li>
+              <li>Focus is directed to new content.</li>
+              <li>HTML5 landmark elements are used.</li>
+              <li>Offscreen content is hidden from assistive technology.</li>
+              <li>Custom controls have associated labels.</li>
+              <li>Custom controls have appropriate ARIA roles.</li>
+            </ol>
+          </details>
+          <div class="note warn" role="note">
+            <svg width="16" height="16" aria-hidden="true" style="color:var(--warn)"><use href="#i-alert"/></svg>
+            <p><strong>Methodological limitation.</strong> The report warned that the page "loaded too slowly to finish within the time limit" and that stored IndexedDB data may have affected the run (Lighthouse suggests re-testing in an incognito window). Every performance metric returned a trace-recording error (NO_NAVSTART), and Performance shows no score, so no performance results are presented. The accessibility score of 63 is reported, but may be based on incomplete results.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. WAVE -->
+    <div class="sub">
+      <div class="subhd"><h3>B. WAVE by WebAIM</h3><p>Grouped by WAVE's own categories. Large numbers are run 2 (screenshots); run 1 is shown beneath. A dash means the item was not visible in the run-2 screenshots.</p></div>
+      <div class="wave" id="wave"></div>
+    </div>
+
+    <!-- C. Evidence -->
+    <div class="sub" id="evidence">
+      <div class="subhd"><h3>C. Visual evidence</h3><p>Screenshots captured during the evaluation. Select an image to enlarge it.</p></div>
+      <ul class="gallery" id="gallery"></ul>
+
+      <div class="codecard">
+        <div>
+          <h4 style="margin-bottom:10px">HTML inspection: Quora's search input</h4>
+          <div class="codebar"><span>Inspected markup (browser developer tools)</span><button type="button" id="copybtn">Copy code</button></div>
+<pre class="code" id="searchcode" tabindex="0" aria-label="Inspected HTML of the search input"><code>&lt;input
+  <span class="a">type</span>=<span class="v">"text"</span>
+  <span class="a">role</span>=<span class="v">"combobox"</span>
+  <span class="a">placeholder</span>=<span class="v">"Search Quora"</span>
+  <span class="a">autocomplete</span>=<span class="v">"off"</span>
+  <span class="a">aria-controls</span>=<span class="v">"selector:1"</span>
+  <span class="a">aria-haspopup</span>=<span class="v">"listbox"</span>
+  <span class="a">aria-autocomplete</span>=<span class="v">"list"</span>
+  <span class="a">aria-expanded</span>=<span class="v">"false"</span>
+  <span class="a">aria-activedescendant</span>=<span class="v">"selector-option-0"</span>
+&gt;</code></pre>
+          <p class="vh" id="copystatus" role="status" aria-live="polite"></p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:10px">Why the tools disagree</h4>
+          <ul>
+            <li><strong>WAVE</strong> reported this input as a <em>missing form label</em>: there is no <code>&lt;label&gt;</code>, <code>aria-label</code>, <code>aria-labelledby</code> or <code>title</code>.</li>
+            <li><strong>Lighthouse</strong> passed its general form-label audit. Browsers can fall back to the <code>placeholder</code> as an accessible name, and some rule sets accept that.</li>
+            <li>A placeholder is a weak label: it disappears once the user types, and support across assistive technologies varies. Best practice is a persistent programmatic label.</li>
+            <li>Worth further inspection: <code>aria-activedescendant</code> points to an option while <code>aria-expanded="false"</code>, so the referenced option may not be rendered.</li>
+          </ul>
+          <p style="font-size:calc(14px*var(--fs,1));color:var(--ink2);margin-top:10px">This is presented as a difference between automated results that warrants further inspection, not as a confirmed failure.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 COMPARATIVE -->
+<section class="band" id="comparative" aria-labelledby="h-comp">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 05 · Comparison</span>
+      <h2 id="h-comp">Where the methods agree, diverge and stop</h2>
+      <p>Each row is one accessibility issue, shown against every method used. "Not in reported results" means the issue did not appear in that tool's output, not that it was verified as passing.</p>
+    </div>
+    <div class="tblwrap" tabindex="0" role="region" aria-label="Comparison matrix, scrollable">
+      <table class="stack">
+        <caption>Comparison of automated and manual results by issue. Classification follows the definitions in Section 07.</caption>
+        <thead><tr><th scope="col">Accessibility issue</th><th scope="col">WCAG 2.2</th><th scope="col">Lighthouse</th><th scope="col">WAVE</th><th scope="col">Manual testing</th><th scope="col">Classification</th></tr></thead>
+        <tbody id="matrix"></tbody>
+      </table>
+    </div>
+    <div class="insights">
+      <div class="ins"><h3>Agreement</h3><p>Both tools flagged missing alternative text, low contrast (on the same "Add question" button) and the lack of headings and landmarks. These are the most reliable automated findings.</p></div>
+      <div class="ins"><h3>Divergence</h3><p>The tools disagreed on the search input's label, although Lighthouse failed the same input for invalid ARIA values. Each also reported issues the other did not (target size and unnamed buttons in Lighthouse; small text and redundant links in WAVE). WAVE's counts also changed between runs.</p></div>
+      <div class="ins"><h3>Manual-only</h3><p>Keyboard difficulty, dialog focus and unannounced validation were found only by manual testing. Lighthouse lists related items as manual checks it does not evaluate.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 RECOMMENDATIONS -->
+<section class="band alt" id="recommendations" aria-labelledby="h-rec">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 06 · Recommendations</span>
+      <h2 id="h-rec">Prioritised improvements</h2>
+      <p>Ordered by likely user impact and strength of evidence. High priority items block or confuse screen-reader and keyboard users during core tasks. Open a recommendation to see a mid-fidelity wireframe of the proposed design, its annotations, and proposed code.</p>
+    </div>
+    <div class="rtools"><p>Wireframes are greyscale proposals based on the logged-in homepage and the question-creation flow. Code is proposed rather than Quora's source, except the search input, which is marked "as inspected".</p><button type="button" class="ghost" id="rtoggle" aria-pressed="false">Expand all</button></div>
+    <ol class="recs" id="recs"></ol>
+  </div>
+</section>
+
+<!-- 02 METHODOLOGY -->
+<section class="band" id="methodology" aria-labelledby="h-method">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 07 · Methodology</span>
+      <h2 id="h-method">Three stages, two kinds of evidence</h2>
+      <p>Automated tools were used to find rule-based technical issues; manual testing was used to see how those issues, and others the tools cannot detect, affect real interaction.</p>
+    </div>
+    <ol class="process">
+      <li><span class="num" aria-hidden="true">01</span><h3><span class="vh">Stage 1: </span>Automated evaluation</h3><p>Google Lighthouse and WAVE by WebAIM, run against the logged-in Quora homepage.</p></li>
+      <li><span class="num" aria-hidden="true">02</span><h3><span class="vh">Stage 2: </span>Manual evaluation</h3><p>Keyboard navigation and Apple VoiceOver, including the question-creation journey.</p></li>
+      <li><span class="num" aria-hidden="true">03</span><h3><span class="vh">Stage 3: </span>Comparative analysis</h3><p>Cross-tool findings, manually observed issues and recommendations.</p></li>
+    </ol>
+    <div class="two">
+      <div>
+        <h3 style="margin-bottom:10px">Scope and strengths</h3>
+        <p>Automated tools check the rendered code against fixed rules: missing text alternatives, contrast ratios, invalid ARIA, missing labels. They are fast and repeatable, but they cannot judge whether a label is meaningful, whether focus moves sensibly, or whether a screen-reader user can follow a task.</p>
+        <p>Manual testing covers that ground. It is slower and depends on the tester's setup, but it shows how barriers are actually experienced.</p>
+        <p><strong>Scope difference:</strong> the automated reports evaluated the logged-in Quora homepage, while manual testing also explored the question-creation journey. Findings from that journey therefore have no automated counterpart in this study.</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:10px">How findings are classified</h3>
+        <dl class="cls">
+          <div><dt><span class="chip c-info"><svg aria-hidden="true"><use href="#i-info"/></svg>Detected</span></dt><dd>Automated detection: a tool rule flagged the issue. Not every alert is a WCAG failure.</dd></div>
+          <div><dt><span class="chip c-neutral"><svg aria-hidden="true"><use href="#i-info"/></svg>Observed</span></dt><dd>Manual observation: noticed during keyboard or VoiceOver testing.</dd></div>
+          <div><dt><span class="chip c-fail"><svg aria-hidden="true"><use href="#i-fail"/></svg>Confirmed</span></dt><dd>Likely WCAG violation: a failure rule flagged it and it is corroborated by a second tool or a determinate check.</dd></div>
+          <div><dt><span class="chip c-alert"><svg aria-hidden="true"><use href="#i-alert"/></svg>Potential</span></dt><dd>Potential barrier: needs further verification before being called a WCAG failure.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 REFLECTION -->
+<section class="band alt" id="reflection" aria-labelledby="h-refl">
+  <div class="wrap">
+    <div class="shead">
+      <span class="eyebrow">Section 08 · Reflection</span>
+      <h2 id="h-refl">Limitations and reflection</h2>
+    </div>
+    <div class="refl">
+      <div>
+        <h3>Limitations of this study</h3>
+        <ul>
+          <li>Automated testing covered a single page, the logged-in homepage; results for other pages may differ.</li>
+          <li>A logged-in, personalised feed changes from visit to visit. A second WAVE run on the same day found 12 errors, 7 contrast errors and 16 alerts, compared with 10, 2 and 10 in the first run.</li>
+          <li>The Lighthouse run was incomplete: a slow-load warning, trace-recording errors and possible interference from stored IndexedDB data. Lighthouse recommends re-running in an incognito window.</li>
+          <li>Manual testing used one screen reader, Apple VoiceOver, on one platform.</li>
+          <li>Manual observations describe barriers experienced; their technical causes were not all verified in code.</li>
+          <li>All results reflect Quora on <time datetime="2026-11-29">29 November 2026</time>.</li>
+        </ul>
+        <h3 style="margin-top:28px">References</h3>
+        <ul class="refs">
+          <li><a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a>, W3C</li>
+          <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/">Understanding WCAG 2.2</a>, W3C WAI</li>
+          <li><a href="https://www.w3.org/WAI/ARIA/apg/">ARIA Authoring Practices Guide</a>, W3C WAI</li>
+          <li><a href="https://developer.chrome.com/docs/lighthouse/accessibility/scoring">Lighthouse accessibility scoring</a>, Chrome for Developers</li>
+          <li><a href="https://wave.webaim.org/help">WAVE help</a>, WebAIM</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Personal reflection</h3>
+        <div class="refx">
+          <h4>What surprised me</h4>
+          <p>I was surprised that missing alternative text turned out to be less important in the testing than I expected, given the nature of the website. Quora is full of images, yet the alt text errors carried less weight than I assumed they would. The way the tools evaluated them felt strange to me: a large count of errors that, on closer inspection, mattered less than the number suggested.</p>
+          <h4>Manual testing</h4>
+          <p>I preferred manual testing, because it let me analyse my frustrations in more detail and describe them in a more professional way. VoiceOver, however, was a very difficult experience. I was not able to use anything on the page with it. It was also frustrating because controls did not behave the way I expected: I would expect an action to do one thing and it would do another, and I could not work out how to expand an image using VoiceOver. With more practice I might understand it better, but as it stands it felt close to useless to me, and I cannot see how anyone could use it on this website without being completely overstimulated.</p>
+          <h4>What I would do differently</h4>
+          <p>I would test with VoiceOver alongside someone who uses it frequently. As a new user, my opinion of VoiceOver is biased, and watching an experienced user would show which problems belong to Quora and which came from my own unfamiliarity with the tool.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap"><p>QUORA | ACCESSIBILITY EVALUATION · Academic coursework · Evaluation date 29 November 2026 · Built to WCAG 2.2 AA. Quora is evaluated independently; this report is not affiliated with Quora.</p></div>
+</footer>
+
+<dialog class="lb" id="lb" aria-labelledby="lbtitle">
+  <div class="lbin">
+    <div class="lbtop">
+      <h2 id="lbtitle">Evidence</h2>
+      <button type="button" class="lbclose" id="lbclose" aria-label="Close enlarged image"><span aria-hidden="true">✕</span> Close</button>
+    </div>
+    <div class="lbimg"><img id="lbimg" src="" alt=""></div>
+    <p class="lbcap" id="lbcap"></p>
+  </div>
+</dialog>
+
+<script>
+{
+const ic=(k)=>`<svg aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const chip=(cls,k,txt)=>`<span class="chip ${cls}">${ic(k)}${txt}</span>`;
+const FAIL=chip('c-fail','fail','Failed'), ALERT=chip('c-alert','alert','Alert'), FEAT=chip('c-pass','pass','Feature'), INFO=chip('c-info','info','Info');
+const chev=`<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>`;
+
+/* Lighthouse failed audits */
+const lh=[
+ ['ARIA attributes do not match their roles','4.1.2 Name, Role, Value (A)','Generic <code>&lt;div class="q-click-wrapper"&gt;</code> elements carry <code>aria-expanded="false"</code>, <code>aria-haspopup="dialog"</code> and <code>tabindex="0"</code>. They are the clickable Space names, Space icons and author names that open profile pop-ups, for example "Evergreen Physio" and "Icon for Evergreen Physio".','A generic div has no role that supports these states, so assistive technology may ignore them. Users can focus these elements but are not told they are interactive or that they open a dialog.'],
+ ['ARIA attributes do not have valid values','4.1.2 Name, Role, Value (A)','One element fails: the <strong>search input</strong> (<code>input.q-input … TextInput</code>), the same field WAVE flagged for a missing label. Its <code>aria-controls="selector:1"</code> and <code>aria-activedescendant="selector-option-0"</code> appear to reference elements that do not exist while the list is closed.','References to missing IDs break the link between the search box and its suggestions, so screen readers may announce nothing, or the wrong option, while the user types.'],
+ ['Elements use prohibited ARIA attributes','4.1.2 Name, Role, Value (A)','Two generic divs (a grey click wrapper and an absolutely positioned icon container) use ARIA attributes that are not allowed on their role.','Information placed in prohibited attributes may not be conveyed to screen-reader users at all.'],
+ ['Buttons do not have an accessible name','4.1.2 Name, Role, Value (A)','One <code>&lt;button class="q-click-wrapper …"&gt;</code> has no text, label or title, typically an icon-only button.','Screen readers announce it only as "button", so users cannot tell what it does.'],
+ ['Image elements do not have [alt] attributes','1.1.1 Non-text Content (A)','Nine <code>img.q-image</code> elements: eight at <strong>18×18 px</strong> and one at <strong>36×36 px</strong>. These sizes match the Space icons and the author avatar, which agrees with WAVE\'s run-2 screenshot.','Mostly decorative icons next to visible names, so the fix is <code>alt=""</code>. Without it, screen readers may read out file names.'],
+ ['Background and foreground colors do not have a sufficient contrast ratio','1.4.3 Contrast (Minimum) (AA)','Two elements fail: a truncated text label (<code>div.q-text.qu-ellipsis</code>) and the <strong>"Add question" button</strong> (<code>button.puppeteer_test_add_question_button</code>), the same button WAVE measured at 3.99:1.','Low-contrast text is harder to read for people with low vision, colour-vision differences or screen glare, and here it affects the main call to action.'],
+ ['Touch targets do not have sufficient size or spacing','2.5.8 Target Size (Minimum) (AA)','Two links fail: the "2y" post timestamp and the "www.Memes.com" Space link.','Small, closely spaced links are hard to hit for people with tremors or limited dexterity and on touch screens.'],
+ ['Document does not have a main landmark','Best practice; supports 1.3.1 and 2.4.1','The failing element is the whole <code>&lt;html&gt;</code> document: no <code>&lt;main&gt;</code> or <code>role="main"</code> anywhere.','Screen-reader users cannot jump straight to the feed using landmark navigation.'],
+ ['The page has no heading, skip link, or landmark region','2.4.1 Bypass Blocks (A) · unscored in Lighthouse','Lighthouse found <strong>none</strong> of the three ways to bypass repeated content. WAVE\'s Structure tab agrees: "This page has no heading structure!"','Keyboard and screen-reader users must move through the whole header and Spaces list before reaching the feed, every time the page loads.']
+];
+document.getElementById('lh-findings').innerHTML=lh.map((f,i)=>`<details class="f"><summary><span class="idx" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span class="t">${f[0]}</span>${FAIL}${chev}</summary><div class="fbody"><p><strong>WCAG:</strong> ${f[1]}</p><p><strong>What it means:</strong> ${f[2]}</p><p><strong>Implication:</strong> ${f[3]}</p></div></details>`).join('');
+
+/* WAVE groups */
+const wv=[
+ {c:'err',h:'Errors',n:12,n1:10,d:'Likely WCAG failures detected by WAVE.',chip:chip('c-fail','fail','Error'),items:[
+  ['Missing alternative text',11,9,'Images with no <code>alt</code> attribute. In the run-2 screenshot they are mostly the small Space icons in the left column, plus an advertiser logo.','WCAG 1.1.1 (A). Mostly decorative icons beside visible names, so the fix is usually <code>alt=""</code>.'],
+  ['Missing form label',1,1,'A form control with no associated label: the "Search Quora" input.','WCAG 1.3.1, 3.3.2, 4.1.2. See Mission 2, violation 2.']]},
+ {c:'err',h:'Contrast errors',n:7,n1:2,d:'Text below the WCAG AA contrast ratio.',chip:chip('c-fail','fail','Error'),items:[
+  ['Very low contrast',7,2,'Includes the "Add question" button: #FFFFFF on #F52936 = 3.99:1.','WCAG 1.4.3 (AA). Lighthouse flagged the same button.']]},
+ {c:'alrt',h:'Alerts',n:16,n1:10,d:'Possible issues that need human judgement. Not confirmed failures. Three run-2 alerts are not visible in the screenshots.',chip:chip('c-alert','alert','Review'),items:[
+  ['No heading structure',1,1,'The Structure tab reports: "This page has no heading structure!"','Relates to 1.3.1 and 2.4.6. Lighthouse\'s bypass-blocks audit (2.4.1) agrees.'],
+  ['No page regions',1,1,'No HTML5 landmarks or ARIA regions were detected.','Relates to 1.3.1 and 2.4.1. Agrees with Lighthouse\'s missing main landmark.'],
+  ['Redundant link',11,5,'Adjacent links go to the same destination, such as a Space icon and its name.','Best practice (2.4.4). Adds repeated tab stops and announcements.'],
+  ['Noscript element','—',1,'A <code>&lt;noscript&gt;</code> element is present.','Informational; its content should be equivalent if scripts are off.'],
+  ['Very small text','—',2,'Text set at a very small size.','Not a WCAG failure by itself; relates to readability and 1.4.4 Resize Text.']]},
+ {c:'feat',h:'Features',n:13,n1:7,d:'Accessibility features that are present. Run-2 breakdown not captured.',chip:chip('c-pass','pass','Positive'),items:[
+  ['Alternative text','—',2,'Images that do have alternative text.','Check that the text is meaningful.'],
+  ['Linked image with alternative text','—',4,'Images inside links with alternative text.','Gives those links an accessible name.'],
+  ['Language','—',1,'The page language is identified.','Supports 3.1.1 Language of Page. Lighthouse also passed its lang audits.']]},
+ {c:'inf',h:'Structural elements',n:19,n1:4,d:'Structure WAVE found. Informational. Run-2 breakdown not captured.',chip:chip('c-info','info','Info'),items:[
+  ['Inline frame','—',4,'<code>&lt;iframe&gt;</code> elements, mostly advertising.','Lighthouse passed "iframe elements have a title".']]},
+ {c:'inf',h:'ARIA',n:471,n1:206,d:'Places where ARIA is used. Informational, not errors.',chip:chip('c-info','info','Info'),items:[
+  ['ARIA indicators',471,206,'Each ARIA role, attribute or label WAVE detected. The screenshots show useful labels ("Home", "4 unread notifications") alongside <code>tabindex="0"</code> on many generic elements.','Heavy reliance on ARIA needs manual review; Lighthouse found three ARIA rules failing.']]}
+];
+const wh=wv.map(g=>`<article class="wg ${g.c}" aria-labelledby="wg-${g.h.replace(/\W/g,'')}"><header><div><h4 id="wg-${g.h.replace(/\W/g,'')}">${g.h}</h4>${g.chip}</div><span class="cnt">${g.n}<small>run 1: ${g.n1}</small></span></header><p class="desc">${g.d}</p><div>${g.items.map(it=>`<details><summary><span>${it[0]}</span><span class="rc"><b>${it[1]}</b><small>run 1: ${it[2]}</small></span>${chev}</summary><div><p>${it[3]}</p><p>${it[4]}</p></div></details>`).join('')}</div></article>`).join('');
+document.getElementById('wave').innerHTML=wh+`<article class="wg inf" aria-labelledby="wg-aim"><header><div><h4 id="wg-aim">AIM score</h4>${chip('c-info','info','Index')}</div></header><p class="aim">7<small> / 10</small></p><p class="desc" style="margin-top:4px">Run 1: 7.7 / 10.</p><p class="desc" style="margin-top:6px">WAVE's AIM score on a 0–10 scale. It is not a percentage and is not comparable with Lighthouse's 0–100 score.</p></article>`;
+
+/* Evidence gallery: add screenshots at these paths */
+const ev=[
+ {f:'evidence/00-quora-homepage.jpg',have:true,tool:'Screenshot',t:'Quora homepage as tested',d:'Logged-in Quora homepage in dark theme, the page evaluated by both automated tools.',w:'',alt:'Quora logged-in homepage in dark theme: top bar with icon navigation, a Search Quora box and an Add question button; a left column listing Spaces; a centre feed with an ask box and an answer containing a captioned family photo; and a right column with two blank advertisement areas.'},
+ {f:'evidence/01-wave-summary.jpg',have:true,tool:'WAVE',t:'Overall results summary (run 2)',d:'12 errors, 7 contrast errors, 16 alerts, 13 features, 19 structural elements, 471 ARIA indicators; AIM score 7 out of 10.',w:'',alt:'WAVE summary panel beside the Quora homepage: 12 errors, 7 contrast errors, 16 alerts, 13 features, 19 structure, 471 ARIA, and an AIM score of 7 out of 10. The page shows WAVE icons over the header, Spaces column and a feed post.'},
+ {f:'evidence/02-wave-missing-alt.jpg',have:true,tool:'WAVE',t:'Missing alternative text',d:'Second WAVE run: 12 errors, including 11 missing alternative text. The flagged icons sit on the Space avatars in the left column and an advertiser logo.',w:'1.1.1',alt:'WAVE Details panel beside the Quora homepage. The panel lists 12 errors, including 11 missing alternative text and 1 missing form label, 7 contrast errors and 16 alerts. On the page, red missing-alt icons cover the Space avatars in the left column and the Fisher Investments logo, and green ARIA tags show labels such as Home, Following and 4 unread notifications.'},
+ {f:'evidence/03-wave-form-label.jpg',have:true,tool:'WAVE',t:'Missing form label',d:'The Search Quora input selected: a red dotted outline marks it, and WAVE\'s ARIA tag shows its combobox attributes with no label.',w:'1.3.1, 4.1.2',alt:'WAVE overlay on the Quora header with the Search Quora input outlined by a red dotted line and a missing form label icon. A green tag beside it reads role combobox, aria-controls selector:1, aria-autocomplete list, aria-activedescendant selector-option-0.'},
+ {f:'evidence/04-wave-contrast.jpg',have:true,tool:'WAVE',t:'Contrast evaluation',d:'White text on the red Add question button (#FFFFFF on #F52936) measures 3.99:1 and fails WCAG AA.',w:'1.4.3',alt:'WAVE Contrast panel showing foreground #FFFFFF and background #F52936, contrast ratio 3.99 to 1, normal text size, WCAG AA fail and AAA fail. Seven contrast error icons are listed. On the page, the Add question button in the header is marked with a contrast error icon.'},
+ {f:'evidence/05-wave-structure.jpg',have:true,tool:'WAVE',t:'No heading structure',d:'WAVE\'s Structure tab reports "This page has no heading structure!"',w:'1.3.1, 2.4.1',alt:'WAVE Structure tab with the red message: This page has no heading structure! Beside it, the Quora homepage shows the Spaces column and a feed post.'},
+ {f:'evidence/06-lighthouse-score.jpg',have:true,tool:'Lighthouse',t:'Accessibility score and run warnings',d:'Accessibility 63; Performance shows no score. Warnings: stored IndexedDB data, and the page loaded too slowly to finish.',w:'',alt:'Lighthouse report header for https://www.quora.com/ showing Performance with no score and Accessibility 63. Below, a red notice lists issues affecting the run: stored data in IndexedDB may affect loading, and the page loaded too slowly to finish within the time limit.'},
+ {f:'evidence/07-lighthouse-aria.jpg',have:true,tool:'Lighthouse',t:'ARIA failures',d:'Generic pop-up trigger divs with aria-expanded and aria-haspopup; the search input with invalid ARIA values; two divs with prohibited attributes.',w:'4.1.2',alt:'Two pages of the Lighthouse report. ARIA attributes do not match their roles lists failing div.q-click-wrapper elements such as Icon for Evergreen Physio, with aria-expanded false, aria-haspopup dialog and tabindex 0. Further down, invalid ARIA values fail on input.q-input, and prohibited ARIA attributes fail on two divs.'},
+ {f:'evidence/08-lighthouse-alt-contrast.jpg',have:true,tool:'Lighthouse',t:'Alt text, contrast, targets and landmark',d:'Nine 18 px and 36 px images without alt; contrast failures including the Add question button; touch targets; no main landmark.',w:'1.1.1, 1.4.3, 2.5.8',alt:'Two pages of the Lighthouse report. One button has no accessible name. Image elements without alt attributes list nine img.q-image elements of size 18 and 36. Contrast failures list div.q-text and the add question button. Touch targets list the 2y timestamp and the www.Memes.com link. Document does not have a main landmark.'},
+ {f:'evidence/09-lighthouse-manual-checks.jpg',have:true,tool:'Lighthouse',t:'Bypass blocks, manual checks and passed audits',d:'The unscored bypass-blocks failure, ten items to check manually, and the 15 passed audits, including form labels.',w:'2.4.1',alt:'Two pages of the Lighthouse report. Navigation: the page contains a heading, skip link, or landmark region fails on the html element. Additional items to manually check (10) lists items such as interactive controls are keyboard focusable. Passed audits (15) include form elements have associated labels and iframe elements have a title.'}
+];
+const gal=document.getElementById('gallery');
+/* Set HAVE_SHOTS to true once the remaining screenshot files are added at the paths above */
+const HAVE_SHOTS=false;
+const shotHTML=(e,i)=>(HAVE_SHOTS||e.have)?`<button type="button" data-i="${i}" aria-label="Enlarge screenshot: ${e.tool}, ${e.t}"><img src="${e.f}" alt="${e.alt}"><span class="zoom" aria-hidden="true">Enlarge</span></button>`:`<div class="empty">Screenshot to be added<br><code>${e.f}</code></div>`;
+gal.innerHTML=ev.map((e,i)=>`<li><figure class="ev"><div class="shot" data-i="${i}">${shotHTML(e,i)}</div><figcaption><div class="row"><span class="tag">${e.tool}</span>${e.w?`<span class="tag">WCAG ${e.w}</span>`:''}</div><h4>${e.t}</h4><p>${e.d}</p></figcaption></figure></li>`).join('');
+document.querySelectorAll('.mshot[data-i]').forEach(el=>{el.innerHTML=shotHTML(ev[el.dataset.i],el.dataset.i);});
+const toEmpty=(img)=>{const sh=img.closest('.shot');if(!sh||sh.dataset.empty)return;sh.dataset.empty='1';sh.innerHTML=`<div class="empty">Screenshot to be added<br><code>${ev[sh.dataset.i].f}</code></div>`;};
+document.querySelectorAll('.shot img').forEach(img=>{img.addEventListener('error',()=>toEmpty(img));if(img.complete&&img.naturalWidth===0)toEmpty(img);});
+/* Lightbox */
+const dlg=document.getElementById('lb'),lbImg=document.getElementById('lbimg'),lbT=document.getElementById('lbtitle'),lbC=document.getElementById('lbcap'),lbX=document.getElementById('lbclose');
+let opener=null;
+document.addEventListener('click',ev2=>{const b=ev2.target.closest('.shot button[data-i]');if(!b)return;const e=ev[b.dataset.i];lbImg.src=e.f;lbImg.alt=e.alt;lbT.textContent=`${e.tool}: ${e.t}`;lbC.textContent=e.d+(e.w?` WCAG ${e.w}.`:'');opener=b;dlg.showModal();lbX.focus();});
+lbX.addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('lbin'))dlg.close();});
+dlg.addEventListener('close',()=>{lbImg.src='';if(opener&&document.contains(opener))opener.focus();});
+
+/* Copy code */
+const cb=document.getElementById('copybtn'),cs=document.getElementById('copystatus');
+cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('searchcode').innerText);cb.textContent='Copied';cs.textContent='Code copied to clipboard.';}catch(e){cs.textContent='Copy is not available here. Select the code and copy it manually.';cb.textContent='Copy unavailable';}setTimeout(()=>{cb.textContent='Copy code';},2500);});
+
+/* Manual findings */
+const mf=[
+ {t:'Keyboard navigation difficulties',tags:['Keyboard','Question creation'],
+  o:'Navigating the question-creation journey using only the keyboard was difficult.',
+  w:['<strong>Keyboard operability:</strong> every function must work without a mouse.','<strong>Logical focus order:</strong> focus should follow the visual and task order.','<strong>Visible focus:</strong> users need to see where focus is at all times.','<strong>Focus management:</strong> focus should move to new content when it appears.'],
+  c:'2.1.1 Keyboard (A); 2.4.3 Focus Order (A). Also relevant: 2.4.7 Focus Visible (AA).',
+  i:'Keyboard-only users, switch users and many screen-reader users may be slowed down or unable to post a question. This observation covers the journey tested; not every keyboard interaction on Quora was verified.',
+  r:'Audit the question-creation flow with the keyboard alone: confirm every control is reachable with Tab, operable with Enter or Space, shows a visible focus indicator, and follows a logical order.'},
+ {t:'Screen-reader output and reading order',tags:['VoiceOver','Homepage and journey'],
+  o:'During VoiceOver testing, some announced elements were difficult to associate with their corresponding visual elements.',
+  w:['<strong>Semantic HTML:</strong> native elements carry roles screen readers understand.','<strong>Meaningful order:</strong> reading order should match the visual meaning.','<strong>Accessible names:</strong> each control needs a name that describes it.','<strong>Relationships:</strong> labels, groups and content must be programmatically linked.'],
+  c:'1.3.1 Info and Relationships (A); 1.3.2 Meaningful Sequence (A); 4.1.2 Name, Role, Value (A).',
+  i:'Screen-reader users may not know which control or post an announcement refers to, increasing effort and errors. Consistent with Lighthouse\'s ARIA and unnamed button failures.',
+  r:'Replace generic containers with native elements where possible, give every control a descriptive accessible name, fix invalid ARIA, and check that DOM order matches visual order.'},
+ {t:'Dialog transitions and focus management',tags:['Keyboard','VoiceOver','Pending verification'],
+  o:'During question creation, the transition between the question-creation dialog and the duplicate-question warning was difficult to follow.',
+  w:['<strong>Focus movement:</strong> focus should move into new dialog content.','<strong>Dialog labelling:</strong> a dialog needs a role and an accessible name.','<strong>Focus containment:</strong> focus should stay inside an open modal.','<strong>Returning focus:</strong> on close, focus should go back to the control that opened it.'],
+  c:'2.4.3 Focus Order (A); 4.1.2 Name, Role, Value (A).',
+  i:'Users may not realise a warning has appeared, or may lose their place and have to search for it. Treated as an observed concern pending further technical verification.',
+  r:'Inspect the dialog markup: use a labelled <code>role="dialog"</code> with <code>aria-modal="true"</code> (or native <code>&lt;dialog&gt;</code>), move focus to the warning when it appears, keep focus inside, and return it on close.'},
+ {t:'Validation feedback not clearly announced',tags:['VoiceOver','Form validation'],
+  o:'After submitting a question, Quora displayed a validation message asking for more detail and a complete sentence. The message was not announced as expected through VoiceOver.',
+  w:['<strong>Dynamic feedback:</strong> messages added after an action are not read unless exposed.','<strong>Live regions:</strong> status and error messages need <code>role="status"</code>, <code>role="alert"</code> or <code>aria-live</code>.','<strong>Error identification:</strong> the error must be described in text.','<strong>Field association:</strong> the message should be linked to the field.'],
+  c:'4.1.3 Status Messages (AA); 3.3.1 Error Identification (A).',
+  i:'Visual feedback alone may not be sufficient. A screen-reader user may believe the question was submitted, or not know why it failed, because nothing was heard and focus did not move to the message.',
+  r:'Expose the message through a live region or move focus to it, link it to the field with <code>aria-describedby</code>, and set <code>aria-invalid="true"</code> on the field.'}
+];
+document.getElementById('manual-list').innerHTML=mf.map((m,i)=>`<article class="mfc" aria-labelledby="mf${i}"><header><h3 id="mf${i}"><span aria-hidden="true">M${i+1}</span>${m.t}</h3><div class="row" style="display:flex;flex-wrap:wrap;gap:6px">${chip('c-neutral','info','Observed')}${m.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></header><dl><div><dt>What was observed</dt><dd>${m.o}</dd></div><div><dt>Relevant WCAG criteria</dt><dd>${m.c}</dd></div><div><dt>Why it matters</dt><dd><ul>${m.w.map(x=>`<li>${x}</li>`).join('')}</ul></dd></div><div><dt>User impact</dt><dd>${m.i}</dd></div><div class="full"><dt>Recommended improvement</dt><dd>${m.r}</dd></div></dl></article>`).join('');
+
+/* Comparison matrix */
+const F=(t,s)=>chip('c-fail','fail',t)+(s?`<span class="s">${s}</span>`:''), A=(t,s)=>chip('c-alert','alert',t)+(s?`<span class="s">${s}</span>`:''), P=(t,s)=>chip('c-pass','pass',t)+(s?`<span class="s">${s}</span>`:''), I=(t,s)=>chip('c-info','info',t)+(s?`<span class="s">${s}</span>`:''), N=(t)=>`<span style="color:var(--ink2)">${t}</span>`, O=(t,s)=>chip('c-neutral','info',t)+(s?`<span class="s">${s}</span>`:'');
+const NR=N('Not in reported results'), NT=N('Not tested'), NE=N('Not evaluated');
+const CONF=chip('c-fail','fail','Confirmed'), DET=chip('c-info','info','Detected'), POT=chip('c-alert','alert','Potential'), OBS=chip('c-neutral','info','Observed');
+const mx=[
+ ['Missing alternative text','1.1.1 (A)',F('9 images','18 px and 36 px icons'),F('9 errors','11 in run 2; mostly Space icons'),NT,CONF],
+ ['Insufficient colour contrast','1.4.3 (AA)',F('2 elements','Includes Add question button'),F('2 errors','7 in run 2; Add question 3.99:1'),NT,CONF],
+ ['Bypass blocks: no heading, skip link or landmark','2.4.1 (A)',F('Failed','Unscored audit'),A('No headings, no regions','Structure tab'),NT,CONF],
+ ['Missing main landmark / page regions','1.3.1, 2.4.1 (best practice)',F('No main landmark'),A('No page regions'),NT,CONF+'<span class="s">Best practice</span>'],
+ ['Heading structure','1.3.1, 2.4.6',I('No headings','Heading-order audit not applicable'),A('1 alert','"No heading structure!"'),NT,CONF],
+ ['Search input label and ARIA','1.3.1, 3.3.2, 4.1.2',P('Label audit passed','But fails "valid ARIA values"'),F('1 missing label'),N('Inspected in HTML'),POT+'<span class="s">Tools conflict; verify</span>'],
+ ['ARIA on generic elements','4.1.2 (A)',F('3 ARIA audits','Pop-up trigger divs'),I('471 indicators','206 in run 1; informational'),O('Related','VoiceOver output unclear'),DET],
+ ['Buttons without accessible names','4.1.2 (A)',F('1 button'),NR,O('Related','Hard to match announcements'),DET],
+ ['Target size','2.5.8 (AA)',F('2 links','"2y" timestamp, Space link'),NR,NT,DET],
+ ['Very small text','Relates to 1.4.4',NR,A('2 alerts','Run 1'),NT,POT],
+ ['Redundant links','2.4.4 (best practice)',NR,A('5 alerts','11 in run 2'),NT,POT],
+ ['Keyboard operation and focus order','2.1.1, 2.4.3 (A)',I('Manual check','Not evaluated'),NE,O('Difficult','Question creation'),OBS],
+ ['Screen-reader reading order','1.3.1, 1.3.2, 4.1.2',I('Manual check','Not evaluated'),NE,O('Unclear associations'),OBS],
+ ['Dialog focus management','2.4.3, 4.1.2',I('Manual check','"Focus directed to new content"'),NE,O('Hard to follow'),OBS+'<span class="s">Pending verification</span>'],
+ ['Validation messages announced','4.1.3 (AA), 3.3.1 (A)',NE,NE,O('Not announced'),OBS]
+];
+document.getElementById('matrix').innerHTML=mx.map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c,j)=>`<td data-l="${['WCAG 2.2','Lighthouse','WAVE','Manual','Status'][j]}">${c}</td>`).join('')}</tr>`).join('');
+
+/* Recommendations */
+const PR={H:chip('c-fail','fail','High priority'),M:chip('c-alert','alert','Medium priority'),L:chip('c-info','info','Low priority')};
+const pin=n=>`<span class="pin" aria-hidden="true">${n}</span>`;
+const rc=[
+{p:'H',t:'Announce validation feedback to assistive technology',w:'4.1.3, 3.3.1',b:'Manual M4',
+ d:'Expose the question-validation message through a live region, link it to the field, and keep focus on the field so the user can correct it.',
+ wfl:'Wireframe of the Add question dialog. The question field has an error outline and an error message directly below it reading: Error: add more detail and write a complete sentence. Cancel and Add question buttons sit at the bottom.',
+ wf:`<div class="box"><div class="bar sp"><b class="wt">Add question</b><span class="ic">✕</span></div>
+ <div class="tabs"><span class="on">Add question</span><span>Create post</span></div>
+ <div class="lbl">Your question</div>
+ <div class="bar"><div class="fld err grow">how to cook</div>${pin(1)}</div>
+ <div class="bar"><div class="emsg"><span aria-hidden="true">⚠</span> Error: add more detail and write a complete sentence.</div>${pin(2)}</div>
+ <div class="bar end"><span class="btn ghostb">Cancel</span><span class="btn pri">Add question</span>${pin(3)}</div></div>`,
+ n:['The field gets <code>aria-invalid="true"</code> and <code>aria-describedby</code> pointing to the hint and the error.','The message sits in a <code>role="alert"</code> region, so VoiceOver reads it as soon as it appears. It uses text and an icon, not colour alone.','On a failed submit, focus stays on (or returns to) the field so the user can fix it straight away.'],
+ c:[{l:'HTML',s:`<label for="q-text">Your question</label>
+<textarea id="q-text" name="question"
+  aria-describedby="q-hint q-error"
+  aria-invalid="false"></textarea>
+<p id="q-hint">Start with "What", "How" or "Why" and end with "?"</p>
+<p id="q-error" role="alert" class="field-error"></p>`},
+{l:'JavaScript',s:`form.addEventListener('submit', (e) => {
+  const msg = validate(field.value);   // returns '' when valid
+  if (msg) {
+    e.preventDefault();
+    field.setAttribute('aria-invalid', 'true');
+    error.textContent = 'Error: ' + msg;  // role="alert" announces it
+    field.focus();
+  } else {
+    field.setAttribute('aria-invalid', 'false');
+    error.textContent = '';
+  }
+});`}]},
+{p:'H',t:'Manage focus across the question dialogs',w:'2.4.3, 4.1.2',b:'Manual M3',
+ d:'When the duplicate-question warning appears, move focus to it, keep focus inside the dialog, and return focus to the button that opened it.',
+ wfl:'Wireframe of two dialog states side by side. Left: the Add question dialog with a question field and an Add question button. An arrow leads to the right: the same dialog now showing a heading, This question may already exist, two similar question links, and View question and Add anyway buttons. The page behind is dimmed and marked inert.',
+ wf:`<div class="dim"><span class="dimlbl">Page behind: inert ${pin(4)}</span>
+ <div class="flow"><div class="box"><b class="wt">Add question</b><div class="fld">How do I learn Python fast</div><div class="bar end"><span class="btn pri">Add question</span>${pin(1)}</div></div>
+ <div class="arrow" aria-hidden="true">→</div>
+ <div class="box"><div class="bar sp"><b class="wt foc">This question may already exist</b>${pin(2)}<span class="bar"><span class="ic">✕</span>${pin(3)}</span></div>
+ <div class="ln" style="width:85%"></div><div class="lnk">What is the fastest way to learn Python?</div><div class="lnk">How can I learn Python quickly?</div>
+ <div class="bar end"><span class="btn ghostb">View question</span><span class="btn pri">Add anyway</span></div></div></div></div>`,
+ n:['Submitting a likely duplicate swaps the dialog content instead of opening a second, unannounced layer.','Focus moves to the warning heading (<code>tabindex="-1"</code>), so VoiceOver reads it right away.','Tab cycles only within the dialog. Escape or Close returns focus to the "Add question" button that opened it.','While the dialog is open, the page behind is inert and cannot be reached by keyboard or screen reader.'],
+ c:[{l:'HTML',s:`<button id="open-ask" type="button">Add question</button>
+
+<dialog id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title">Add question</h2>
+  <!-- question form -->
+  <section id="dup" hidden aria-labelledby="dup-title">
+    <h3 id="dup-title" tabindex="-1">This question may already exist</h3>
+    <ul><!-- similar questions --></ul>
+    <button type="button">Add anyway</button>
+  </section>
+  <button type="button" class="close" aria-label="Close">✕</button>
+</dialog>`},
+{l:'JavaScript',s:`const opener = document.getElementById('open-ask');
+const dlg = document.getElementById('ask');
+
+// showModal() makes the page behind inert; Escape closes it
+opener.addEventListener('click', () => dlg.showModal());
+dlg.querySelector('.close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('close', () => opener.focus());   // return focus
+
+function showDuplicateWarning() {
+  document.getElementById('dup').hidden = false;
+  document.getElementById('dup-title').focus();         // focus new content
+}`}]},
+{p:'H',t:'Correct ARIA usage and name every control',w:'4.1.2',b:'Lighthouse; Manual M2',
+ d:'WAVE shows the main navigation icons already have names ("Home", "Following", "4 unread notifications"), which is good practice to keep. The fix is to extend it to the remaining controls: remove ARIA attributes that a role does not support, name the buttons Lighthouse flagged, and use native elements instead of generic ones given <code>tabindex="0"</code>.',
+ wfl:'Wireframe of the top header: a logo, five icon-only navigation links, a search box, a profile picture button and a split Add question button with a separate arrow button. Each icon is annotated with its proposed accessible name.',
+ wf:`<div class="box bar hdr"><span class="logo">Logo</span>
+ <span class="navic"><span class="ic sel">⌂</span><em>Home</em></span><span class="navic"><span class="ic">≣</span><em>Following</em></span><span class="navic"><span class="ic">✎</span><em>Answer</em></span><span class="navic"><span class="ic">⚇</span><em>Spaces</em></span>${pin(1)}
+ <span class="navic"><span class="ic">🔔<i class="bdg">4</i></span><em>4 unread notifications</em></span>${pin(2)}
+ <span class="fld grow sm">⌕ Search</span>
+ <span class="navic"><span class="ic round">◐</span><em>Your profile menu</em></span>${pin(3)}
+ <span class="split"><span class="btn pri">Add question</span><span class="btn pri">▾</span></span>${pin(4)}</div>`,
+ n:['Already done well: WAVE shows these icon links are named ("Home", "Following", "Spaces"). Keep this, and add <code>aria-current="page"</code> to the current page.','Already done well: the count is part of the name ("4 unread notifications"), not only a red badge.','The profile picture is a named button that exposes <code>aria-expanded</code> for its menu.','The split button\'s arrow is its own button with its own name, such as "More ways to add".'],
+ c:[{l:'HTML: as reported',s:`<!-- As reported by Lighthouse: generic div with states its role cannot have -->
+<div class="q-click-wrapper" aria-expanded="false"
+     aria-haspopup="dialog" tabindex="0">
+  Evergreen Physio
+</div>`},
+{l:'HTML: proposed',s:`<nav aria-label="Primary">
+  <ul>
+    <li><a href="/" aria-current="page">
+      <svg aria-hidden="true" focusable="false">…</svg>
+      <span class="visually-hidden">Home</span></a></li>
+    <li><a href="/notifications">
+      <svg aria-hidden="true" focusable="false">…</svg>
+      <span class="visually-hidden">4 unread notifications</span></a></li>
+  </ul>
+</nav>
+
+<button type="button" aria-haspopup="menu" aria-expanded="false"
+        aria-label="Your profile menu">
+  <img src="avatar.jpg" alt="">
+</button>
+
+<!-- Pop-up trigger: a real button supports these states -->
+<button type="button" aria-haspopup="dialog" aria-expanded="false">
+  Evergreen Physio
+</button>`}]},
+{p:'H',t:'Provide text alternatives for images',w:'1.1.1',b:'Lighthouse; WAVE',
+ d:'Most flagged images are Space avatars next to visible names: give them <code>alt=""</code>. Give informative images, such as answer images and logos, meaningful alternative text that includes any words in the image.',
+ wfl:'Wireframe of a feed post: a Space avatar and name with a Subscribe link, an author line, the question as a heading, and a large image placeholder containing a photo and a caption.',
+ wf:`<div class="box"><div class="bar"><span class="ic round">◐</span>${pin(2)}<span><b class="wt">Space name</b> · <span class="lnk in">Subscribe</span><br><span class="meta">Answered by Author name · Nov 22</span></span></div>
+ <div class="qt">What image deserves the most views?</div>
+ <div class="bar"><div class="img grow">Photo + caption text<br><small>alt: "Photo of… Caption: …"</small></div>${pin(1)}</div></div>`,
+ n:['Informative images describe their content. For an image that contains text, such as a captioned photo, the alt text includes that text.','An avatar next to a visible name is decorative: <code>alt=""</code>, so it is skipped instead of read twice.'],
+ c:[{l:'HTML',s:`<!-- Informative: describe it, including text in the image -->
+<img src="answer-image.jpg"
+     alt="Photo of an older man with the neighbouring family of five.
+          Caption: After he lost his wife at 82, the family next door
+          adopted him as their honorary grandpa.">
+
+<!-- Decorative avatar beside a visible name -->
+<img src="space-avatar.jpg" alt="">
+<a href="/spaces/space-name">Space name</a>`}]},
+{p:'H',t:'Add a skip link, landmarks and headings',w:'2.4.1, 1.3.1, 2.4.6',b:'Lighthouse; WAVE',
+ d:'Lighthouse found no heading, skip link or landmark (WCAG 2.4.1), and WAVE reports no heading structure at all. Add a skip link, wrap the feed in <code>&lt;main&gt;</code>, label the other regions, and give the page an <code>&lt;h1&gt;</code> with an <code>&lt;h2&gt;</code> for each post.',
+ wfl:'Wireframe of the homepage skeleton with labelled regions: a header across the top, a navigation column on the left for Spaces, the main feed in the centre with a visually hidden heading and a heading per post, an advertisement column on the right, and footer links.',
+ wf:`<div class="rg"><span class="rgl">header ${pin(1)}</span><div class="ln" style="width:70%"></div></div>
+ <div class="cols"><div class="rg"><span class="rgl">nav "Your Spaces" ${pin(2)}</span><div class="ln"></div><div class="ln"></div><div class="ln" style="width:60%"></div></div>
+ <div class="rg main"><span class="rgl">main ${pin(3)}</span><div class="meta">h1 "Home feed" (visually hidden)</div><div class="box"><div class="meta">h2 · question title</div><div class="ln"></div></div><div class="box"><div class="meta">h2 · question title</div><div class="ln"></div></div></div>
+ <div class="rg"><span class="rgl">aside "Advertisement" ${pin(4)}</span><div class="img" style="height:60px"></div></div></div>
+ <div class="rg"><span class="rgl">footer</span><div class="ln" style="width:50%"></div></div>`,
+ n:['A <code>&lt;header&gt;</code> holds the logo, primary navigation and search.','The Spaces list is a labelled <code>&lt;nav&gt;</code>.','The feed is in <code>&lt;main&gt;</code>, with a visually hidden <code>&lt;h1&gt;</code> and an <code>&lt;h2&gt;</code> for each question, so heading navigation works.','Ads sit in a labelled <code>&lt;aside&gt;</code>, which screen-reader users can skip.'],
+ c:[{l:'HTML',s:`<a class="skip-link" href="#main">Skip to feed</a>
+<header>…logo, primary nav, search…</header>
+<div class="layout">
+  <nav aria-label="Your Spaces">…</nav>
+  <main id="main">
+    <h1 class="visually-hidden">Home feed</h1>
+    <article aria-labelledby="q-123">
+      <h2 id="q-123">What image deserves the most views?</h2>
+      …
+    </article>
+  </main>
+  <aside aria-label="Advertisement">…</aside>
+</div>
+<footer><nav aria-label="Company">About · Terms · Privacy …</nav></footer>`}]},
+{p:'M',t:'Give the search combobox a persistent label',w:'1.3.1, 3.3.2, 4.1.2',b:'WAVE; HTML inspection',
+ d:'Add a programmatic label that does not disappear while typing, and only reference an active option while the suggestion list is open.',
+ wfl:'Wireframe of the search box in its open state: the input shows typed text, and a suggestion list of three options appears beneath it with the first option highlighted.',
+ wf:`<div class="box"><div class="vhl">Label (visually hidden): "Search Quora"</div>
+ <div class="bar"><div class="fld grow">⌕ accessib|</div>${pin(1)}</div>
+ <div class="lb"><div class="opt on">accessibility testing tools</div><div class="opt">accessibility vs usability</div><div class="opt">accessible web design</div></div>
+ <div class="bar end"><span class="meta">aria-expanded="true" · aria-activedescendant → option 1</span>${pin(2)}</div></div>`,
+ n:['A visually hidden <code>&lt;label&gt;</code> (or <code>aria-label</code>) gives a name that stays after the user starts typing. The placeholder stays as a visual hint only.','<code>aria-expanded</code> reflects whether the list is open. <code>aria-activedescendant</code> is set only while it is open and points to an option that exists.'],
+ c:[{l:'HTML: as inspected',s:`<input type="text" role="combobox" placeholder="Search Quora"
+  autocomplete="off" aria-controls="selector:1"
+  aria-haspopup="listbox" aria-autocomplete="list"
+  aria-expanded="false" aria-activedescendant="selector-option-0">`},
+{l:'HTML: proposed',s:`<label for="site-search" class="visually-hidden">Search Quora</label>
+<input id="site-search" type="search" role="combobox"
+  placeholder="Search Quora" autocomplete="off"
+  aria-controls="search-results" aria-autocomplete="list"
+  aria-expanded="false">
+<ul id="search-results" role="listbox" aria-label="Suggestions" hidden></ul>`},
+{l:'JavaScript',s:`function openList() {
+  list.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+}
+function highlight(option) {          // option: an element in the open list
+  input.setAttribute('aria-activedescendant', option.id);
+}
+function closeList() {
+  list.hidden = true;
+  input.setAttribute('aria-expanded', 'false');
+  input.removeAttribute('aria-activedescendant');
+}`}]},
+{p:'M',t:'Ensure full keyboard operability with visible focus',w:'2.1.1, 2.4.3, 2.4.7',b:'Manual M1',
+ d:'Make every control in the question-creation flow reachable and operable by keyboard, in visual order, with a clearly visible focus indicator.',
+ wfl:'Wireframe of the ask box: an avatar and a field reading What do you want to ask or share, with Ask, Answer and Post buttons below. Ask shows a thick focus outline. Numbers show tab order from the field to Post.',
+ wf:`<div class="box"><div class="bar"><span class="ic round">◐</span><div class="fld grow">What do you want to ask or share?</div>${pin(1)}</div>
+ <div class="bar even"><span class="btn ghostb foc">? Ask</span>${pin(2)}<span class="btn ghostb">✎ Answer</span>${pin(3)}<span class="btn ghostb">✐ Post</span>${pin(4)}</div></div>`,
+ n:['The prompt is a real button (or input) that Tab reaches and Enter opens.','"Ask" shows a visible focus indicator: at least 2px, with 3:1 contrast against the background.','"Answer" is a native <code>&lt;button&gt;</code>, so Enter and Space both work without extra scripting.','Tab order follows the visual order: field, Ask, Answer, Post.'],
+ c:[{l:'CSS',s:`/* Visible focus for every interactive element */
+:focus-visible {
+  outline: 3px solid #8AB4F8;   /* 8.4:1 against a #181818 background */
+  outline-offset: 2px;
+}`},
+{l:'HTML',s:`<!-- Avoid: not focusable, no keyboard support -->
+<div class="ask-tab" onclick="openAsk()">Ask</div>
+
+<!-- Prefer: focusable; Enter and Space work natively -->
+<button type="button" class="ask-tab">Ask</button>`}]},
+{p:'M',t:'Fix colour contrast',w:'1.4.3',b:'Lighthouse; WAVE',
+ d:'Raise failing text to at least 4.5:1 (3:1 for large text), starting with the Add question button WAVE measured, and set colours as tokens so the fix applies everywhere.',
+ wfl:'Colour swatches for the Add question button: measured white on #F52936 at 3.99 to 1, failing, and proposed white on #E0242F at 4.71 to 1, passing.',
+ wf:`<div class="swrow"><div class="sw pair"><span class="sq" style="background:#FFFFFF"></span><span>Text #FFFFFF</span><span class="sq" style="background:#F52936"></span><span>Button #F52936</span></div><span class="chip c-fail">${ic('fail')}Measured: 3.99:1</span>${pin(1)}</div>
+ <div class="swrow"><div class="sw pair"><span class="sq" style="background:#FFFFFF"></span><span>Text #FFFFFF</span><span class="sq" style="background:#E0242F"></span><span>Button #E0242F</span></div><span class="chip c-pass">${ic('pass')}Proposed: 4.71:1</span>${pin(2)}</div>
+ <p class="meta">Swatches only: the failing pair is not rendered as text, so this page itself stays compliant. The measured pair comes from WAVE's Contrast panel (Visual evidence, screenshot 4).</p>`,
+ n:['Measured by WAVE: white on #F52936 (the Add question button) is 3.99:1, below the 4.5:1 required for normal-size text.','Proposed: white on #E0242F is 4.71:1. It stays close to the brand red, and defining it as a token fixes every red button at once.'],
+ c:[{l:'CSS',s:`:root {
+  --brand-red: #E0242F;        /* was #F52936: 3.99:1 with white */
+  --on-brand: #FFFFFF;         /* 4.71:1 on --brand-red (AA needs 4.5:1) */
+}
+.btn-primary {
+  background: var(--brand-red);
+  color: var(--on-brand);
+}`}]},
+{p:'M',t:'Enlarge small touch targets',w:'2.5.8',b:'Lighthouse',
+ d:'Make each target at least 24×24 CSS pixels, or space small targets so a 24px circle around each does not overlap its neighbours.',
+ wfl:'Wireframe of a post header. The small close button is shown before at about 16 pixels and after inside a 44 pixel target area. A row of icons below shows 8 pixel gaps between targets.',
+ wf:`<div class="box"><div class="bar sp"><span><b class="wt">Space name</b><br><span class="meta">Answered by Author name</span></span>
+ <span class="bar"><span class="tgt s">✕</span><span class="meta">before ≈16px</span><span class="tgt l">✕</span><span class="meta">after 44px</span>${pin(1)}</span></div>
+ <div class="bar"><span class="tgt l">▲</span><span class="tgt l">▼</span><span class="tgt l">↻</span><span class="tgt l">💬</span>${pin(2)}<span class="meta">8px gaps</span></div></div>`,
+ n:['Lighthouse flagged the "2y" timestamp link and the "www.Memes.com" Space link. Small text links and icon buttons such as "Hide this post" get a minimum target size: 24px meets 2.5.8, and 44px is the comfortable touch size.','Adjacent controls keep at least 8px between targets.'],
+ c:[{l:'CSS',s:`.icon-button {
+  min-width: 44px;    /* 24px meets WCAG 2.5.8; 44px is more comfortable */
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+}
+.icon-row { display: flex; gap: 8px; }`},
+{l:'HTML',s:`<button type="button" class="icon-button" aria-label="Hide this post">
+  <svg aria-hidden="true" focusable="false">…</svg>
+</button>`}]},
+{p:'L',t:'Reduce small text and redundant links',w:'1.4.4, 2.4.4',b:'WAVE',
+ d:'Combine adjacent links that go to the same place, and set small text in rem units at a readable minimum.',
+ wfl:'Wireframe comparing an author line. Before: the avatar and the name are two separate links, which means two tab stops. After: the avatar and name form one link with one tab stop. Below, an Advertisement label is shown enlarged from very small text.',
+ wf:`<div class="swrow"><div class="box bar"><span class="lnkbox"><span class="ic round">◐</span></span><span class="lnkbox">Author name</span></div><span class="chip c-alert">${ic('alert')}2 tab stops</span>${pin(1)}</div>
+ <div class="swrow"><div class="box bar"><span class="lnkbox"><span class="ic round">◐</span> Author name</span></div><span class="chip c-pass">${ic('pass')}1 tab stop</span></div>
+ <div class="swrow"><span class="meta" style="font-size:9px">Advertisement</span><span aria-hidden="true">→</span><span class="meta" style="font-size:13px">Advertisement</span>${pin(2)}</div>`,
+ n:['An avatar link and a name link to the same profile become one link, which halves the tab stops and repeated announcements.','Small text uses rem units (13px or more) so it scales with the reader\'s browser settings.'],
+ c:[{l:'HTML',s:`<!-- Before: two links to the same profile -->
+<a href="/profile/author"><img src="a.jpg" alt="Author name"></a>
+<a href="/profile/author">Author name</a>
+
+<!-- After: one link, one tab stop -->
+<a href="/profile/author" class="author">
+  <img src="a.jpg" alt=""> Author name
+</a>`},
+{l:'CSS',s:`.caption,
+.ad-label { font-size: 0.8125rem; }   /* 13px at default, scales with user settings */`}]}
+];
+let cid=0;
+const escC=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('recs').innerHTML=rc.map((r,i)=>`<li><details class="rec"><summary><span class="rn" aria-hidden="true">R${i+1}</span><span class="rt"><span class="vh">Recommendation ${i+1}: </span>${r.t}</span>${PR[r.p]}<span class="rw">WCAG ${r.w}</span>${chev}</summary>
+<div class="rbody"><p class="rdesc">${r.d} <span class="based">Based on: ${r.b}</span></p>
+<div class="rgrid"><figure class="wfig"><figcaption><b>Mid-fidelity wireframe</b> · proposed</figcaption><div class="wf" role="img" aria-label="${r.wfl.replace(/"/g,'&quot;')}">${r.wf}</div></figure>
+<div><p class="rh">Annotations</p><ol class="anno">${r.n.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div></div>
+<p class="rh">Proposed code</p>${r.c.map(c=>{const id='code'+(cid++);return `<div class="cblk"><div class="codebar"><span>${c.l}</span><button type="button" class="cbtn" data-target="${id}">Copy</button></div><pre class="code" id="${id}" tabindex="0" aria-label="${c.l} code for recommendation ${i+1}"><code>${escC(c.s)}</code></pre></div>`;}).join('')}
+</div></details></li>`).join('');
+document.getElementById('recs').addEventListener('click',async e=>{const b=e.target.closest('.cbtn');if(!b)return;try{await navigator.clipboard.writeText(document.getElementById(b.dataset.target).innerText);b.textContent='Copied';cs.textContent='Code copied to clipboard.';}catch(err){b.textContent='Copy unavailable';cs.textContent='Copy is not available here. Select the code and copy it manually.';}setTimeout(()=>{b.textContent='Copy';},2500);});
+document.querySelectorAll('.rlink[data-rec]').forEach(a=>a.addEventListener('click',e=>{const d=document.querySelectorAll('#recs details')[a.dataset.rec-1];if(!d)return;e.preventDefault();d.open=true;d.scrollIntoView({block:'start'});d.querySelector('summary').focus({preventScroll:true});}));
+const rtog=document.getElementById('rtoggle');
+rtog.addEventListener('click',()=>{const all=[...document.querySelectorAll('#recs details')];const open=rtog.getAttribute('aria-pressed')!=='true';all.forEach(d=>d.open=open);rtog.setAttribute('aria-pressed',String(open));rtog.textContent=open?'Collapse all':'Expand all';});
+
+/* Display settings */
+const root=document.documentElement,pb=document.getElementById('pbtn'),pp=document.getElementById('prefs');
+const D={th:'system',fs:1,lh:0,ps:false,ts:false,bio:false,ff:false};
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false,addEventListener(){}};
+const isDark=()=>PF.th==='dark'||(PF.th==='system'&&(root.dataset.theme?root.dataset.theme==='dark':mq.matches));
+let PF={...D};try{PF={...D,...JSON.parse(localStorage.getItem('qa-prefs')||'{}')};}catch(e){}
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bioWord=w=>{const n=w.length<=3?1:Math.ceil(w.length*.45);return `<b>${esc(w.slice(0,n))}</b>${esc(w.slice(n))}`;};
+const bioOn=()=>{document.querySelectorAll('main p, main li, main dd, main td, figcaption p').forEach(el=>{if(el.closest('.tile,.scorecard,pre,.prefs'))return;const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>(/[A-Za-z]{2}/.test(n.nodeValue)&&!n.parentElement.closest('code,.chip,.tag,svg,.vh,.bio-w,b,strong'))?1:3});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);ns.forEach(n=>{const t=n.nodeValue,w=document.createElement('span');w.className='bio-w';w.innerHTML=`<span class="bio" aria-hidden="true">${t.split(/([A-Za-z\u00C0-\u017F']+)/).map((x,i)=>i%2?bioWord(x):esc(x)).join('')}</span><span class="vh">${esc(t)}</span>`;n.replaceWith(w);});});};
+const bioOff=()=>document.querySelectorAll('.bio-w').forEach(w=>w.replaceWith(document.createTextNode(w.querySelector('.vh').textContent)));
+const apply=()=>{root.classList.toggle('dark',isDark());const tr=document.querySelector(`input[name=th][value="${PF.th}"]`);if(tr)tr.checked=true;root.style.setProperty('--fs',PF.fs);document.getElementById('fsout').textContent=Math.round(PF.fs*100)+'%';
+ root.classList.toggle('lh-1',PF.lh==1);root.classList.toggle('lh-2',PF.lh==2);
+ root.classList.toggle('ps',PF.ps);root.classList.toggle('ts',PF.ts);root.classList.toggle('ff',PF.ff);
+ const hasBio=!!document.querySelector('.bio-w');if(PF.bio&&!hasBio)bioOn();if(!PF.bio&&hasBio)bioOff();
+ document.querySelector(`input[name=lh][value="${PF.lh}"]`).checked=true;
+ ['ps','ts','bio','ff'].forEach(k=>document.getElementById('o-'+k).checked=PF[k]);
+ try{localStorage.setItem('qa-prefs',JSON.stringify(PF));}catch(e){}};
+const openP=o=>{pp.hidden=!o;pb.setAttribute('aria-expanded',String(o));if(o)document.getElementById('fsdown').focus();};
+pb.addEventListener('click',()=>openP(pp.hidden));
+document.getElementById('pclose').addEventListener('click',()=>{openP(false);pb.focus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pp.hidden&&!dlg.open){openP(false);pb.focus();}});
+document.addEventListener('click',e=>{if(!pp.hidden&&!pp.contains(e.target)&&!pb.contains(e.target))openP(false);});
+document.getElementById('fsup').addEventListener('click',()=>{PF.fs=Math.min(1.5,+(PF.fs+.1).toFixed(1));apply();});
+document.getElementById('fsdown').addEventListener('click',()=>{PF.fs=Math.max(.9,+(PF.fs-.1).toFixed(1));apply();});
+pp.querySelectorAll('input[name=th]').forEach(r=>r.addEventListener('change',()=>{PF.th=r.value;apply();}));
+mq.addEventListener('change',()=>{if(PF.th==='system')apply();});
+pp.querySelectorAll('input[name=lh]').forEach(r=>r.addEventListener('change',()=>{PF.lh=+r.value;apply();}));
+['ps','ts','bio','ff'].forEach(k=>document.getElementById('o-'+k).addEventListener('change',e=>{PF[k]=e.target.checked;apply();}));
+document.getElementById('preset').addEventListener('click',()=>{PF={...D};apply();});
+apply();
+
+/* Scroll spy */
+const links=[...document.querySelectorAll('.nav a')], navOl=document.querySelector('.nav ol');
+const byId=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const setCur=(id)=>{const a=byId.get(id);if(!a||a.hasAttribute('aria-current'))return;links.forEach(l=>l.removeAttribute('aria-current'));a.setAttribute('aria-current','true');const l=a.offsetLeft-navOl.offsetLeft,r=l+a.offsetWidth;if(l<navOl.scrollLeft||r>navOl.scrollLeft+navOl.clientWidth)navOl.scrollTo({left:Math.max(0,l-24)});};
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)setCur(en.target.id);});},{rootMargin:'-35% 0px -60% 0px'});
+document.querySelectorAll('main>section[id]').forEach(s=>spy.observe(s));
+setCur(location.hash&&byId.has(location.hash.slice(1))?location.hash.slice(1):'overview');
+links.forEach(a=>a.addEventListener('click',()=>{const t=document.getElementById(a.getAttribute('href').slice(1));setCur(t.id);t.setAttribute('tabindex','-1');setTimeout(()=>t.focus({preventScroll:true}),0);}));
+}
+</script>
+</body>
+</html>
